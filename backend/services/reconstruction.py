@@ -1,0 +1,39 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+from backend.core.grouping.pipeline import RegionGroupingStage
+from backend.core.reading_graph.pipeline import ReadingGraphStage
+from backend.models import Document
+from backend.storage.artifacts import ArtifactStore
+
+
+@dataclass(slots=True)
+class ReconstructionPipeline:
+    store: ArtifactStore | None = None
+
+    def reconstruct(self, document: Document) -> Document:
+        ordered = ReadingGraphStage(store=self.store)
+        grouped = RegionGroupingStage(store=self.store)
+        # The stages are async in the shared pipeline interface, but the concrete
+        # reconstruction flow stays synchronous and deterministic here.
+        ordered_document = _run_sync_stage(ordered, document)
+        return _run_sync_stage(grouped, ordered_document)
+
+
+def _run_sync_stage(stage, document: Document) -> Document:
+    import asyncio
+
+    return asyncio.run(stage.run(document, context=_build_context(document)))
+
+
+def _build_context(document: Document):
+    from backend.core.pipeline import PipelineContext
+    from pathlib import Path
+
+    return PipelineContext(
+        run_id=document.document_id,
+        parser_version=document.parser_version,
+        storage_root=Path("artifacts"),
+    )

@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --page-bg: #07090d;
+  --panel-bg: rgba(13, 16, 22, 0.82);
+  --panel-border: rgba(255, 255, 255, 0.1);
+  --grid-line: rgba(255, 255, 255, 0.05);
+  --accent-ink: #c7a36e;
+  --accent-teal: #62c6b3;
+  --accent-copper: #d49a6a;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+html {
+  background: var(--page-bg);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body), "IBM Plex Sans", sans-serif;
+  background:
+    radial-gradient(circle at 14% 20%, rgba(196, 149, 96, 0.18), transparent 0 24%),
+    radial-gradient(circle at 82% 12%, rgba(98, 198, 179, 0.16), transparent 0 20%),
+    radial-gradient(circle at 80% 74%, rgba(212, 154, 106, 0.1), transparent 0 22%),
+    linear-gradient(180deg, #090b10 0%, #06080c 100%);
+  color: #f4efe6;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 120px 120px;
+  mask-image: radial-gradient(circle at center, black 45%, transparent 100%);
+  opacity: 0.16;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.03), transparent 32%, rgba(0, 0, 0, 0.12));
+  mix-blend-mode: soft-light;
+  opacity: 0.55;
+}
+
+::selection {
+  background: rgba(98, 198, 179, 0.35);
+  color: #fffdf8;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::placeholder {
+  color: rgba(244, 239, 230, 0.42);
+}

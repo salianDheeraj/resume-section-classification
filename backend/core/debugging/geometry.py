@@ -1,0 +1,442 @@
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from math import sqrt
+from statistics import mean, pstdev
+from typing import Any
+
+from backend.core.extraction.geometry import collect_bbox_geometry_issues, normalize_bbox
+from backend.models import Block, BoundingBox, Document, Page, ReadingOrderNode, Region, UnknownRegion
+
+
+@dataclass(slots=True)
+class DocumentBundle:
+    raw: Document | None = None
+    normalized: Document | None = None
+    ordered: Document | None = None
+    grouped: Document | None = None
+
+
+def build_geometry_debug_payload(bundle: DocumentBundle, *, zoom: float = 1.0, compare_bundles: list[DocumentBundle] | None = None) -> dict[str, Any]:
+    base_document = bundle.grouped or bundle.ordered or bundle.normalized or bundle.raw
+    if base_document is None:
+        return {
+            "documentId": "",
+            "pages": [],
+            "metrics": {},
+            "comparisons": [],
+        }
+
+    raw_document = bundle.raw or base_document
+    normalized_document = bundle.normalized or base_document
+    grouped_document = bundle.grouped or bundle.ordered or base_document
+
+    block_lookup = _block_lookup(raw_document)
+    page_lookup = {page.page_index: page for page in normalized_document.pages}
+
+    pages = []
+    all_widths: list[float] = []
+    all_heights: list[float] = []
+    all_x0: list[float] = []
+    all_y0: list[float] = []
+    total_region_count = len(grouped_document.regions)
+
+    for page_index, page in page_lookup.items():
+        viewport_width = (page.width or 0.0) * zoom
+        viewport_height = (page.height or 0.0) * zoom
+        page_blocks = _page_blocks(raw_document, page_index)
+        page_regions = [region for region in grouped_document.regions if region.page_index == page_index]
+        page_nodes = [node for node in grouped_document.reading_order_nodes if node.page_index == page_index]
+        page_unknowns = [region for region in grouped_document.unknown_regions if region.page_index == page_index]
+
+        overlays = []
+        overlays.extend(
+            _build_block_overlays(
+                page_blocks,
+                page=page,
+                viewport_width=viewport_width,
+                viewport_height=viewport_height,
+                zoom=zoom,
+                source_pdf_id=base_document.document_id,
+            )
+        )
+        overlays.extend(
+            _build_region_overlays(
+                page_regions,
+                page=page,
+                viewport_width=viewport_width,
+                viewport_height=viewport_height,
+                zoom=zoom,
+                source_pdf_id=base_document.document_id,
+                block_lookup=block_lookup,
+            )
+        )
+        overlays.extend(
+            _build_reading_order_overlays(
+                page_nodes,
+                page=page,
+                viewport_width=viewport_width,
+                viewport_height=viewport_height,
+                zoom=zoom,
+                source_pdf_id=base_document.document_id,
+                block_lookup=block_lookup,
+            )
+        )
+        overlays.extend(
+            _build_unknown_overlays(
+                page_unknowns,
+                page=page,
+                viewport_width=viewport_width,
+                viewport_height=viewport_height,
+                zoom=zoom,
+                source_pdf_id=base_document.document_id,
+            )
+        )
+
+        page_widths = [overlay["bbox"]["x1"] - overlay["bbox"]["x0"] for overlay in overlays if overlay.get("bbox")]
+        page_heights = [overlay["bbox"]["y1"] - overlay["bbox"]["y0"] for overlay in overlays if overlay.get("bbox")]
+        all_widths.extend(page_widths)
+        all_heights.extend(page_heights)
+        all_x0.extend([overlay["bbox"]["x0"] for overlay in overlays if overlay.get("bbox")])
+        all_y0.extend([overlay["bbox"]["y0"] for overlay in overlays if overlay.get("bbox")])
+
+        pages.append(
+            {
+                "pageIndex": page_index,
+                "width": page.width,
+                "height": page.height,
+                "rotation": page.rotation,
+                "viewportWidth": viewport_width,
+                "viewportHeight": viewport_height,
+                "overlayCount": len(overlays),
+                "rawBlockCount": len(page_blocks),
+                "regionCount": len(page_regions),
+                "readingOrderCount": len(page_nodes),
+                "unknownRegionCount": len(page_unknowns),
+                "overlays": overlays,
+            }
+        )
+
+    metrics = _geometry_metrics(all_widths, all_heights, all_x0, all_y0, total_region_count=total_region_count, page_count=len(pages))
+
+    comparisons = []
+    for compare_bundle in compare_bundles or []:
+        compare_document = compare_bundle.grouped or compare_bundle.ordered or compare_bundle.normalized or compare_bundle.raw
+        if compare_document is None:
+            continue
+        compare_metrics = _document_geometry_summary(compare_document, zoom=zoom)
+        comparisons.append(compare_metrics)
+
+    return {
+        "documentId": base_document.document_id,
+        "sourcePdfId": base_document.metadata.get("source_pdf_id", base_document.document_id),
+        "parserVersion": base_document.parser_version,
+        "pageCount": base_document.page_count,
+        "pages": pages,
+        "metrics": metrics,
+        "comparisons": comparisons,
+    }
+
+
+def _document_geometry_summary(document: Document, *, zoom: float) -> dict[str, Any]:
+    widths: list[float] = []
+    heights: list[float] = []
+    x0s: list[float] = []
+    y0s: list[float] = []
+
+    for page in document.pages:
+        for block in page.blocks:
+            bbox = block.raw_bbox or block.bbox
+            widths.append(bbox.width)
+            heights.append(bbox.height)
+            x0s.append(bbox.x0)
+            y0s.append(bbox.y0)
+
+    return {
+        "documentId": document.document_id,
+        "pageCount": document.page_count,
+        "pageDimensions": [{"pageIndex": page.page_index, "width": page.width, "height": page.height} for page in document.pages],
+        "metrics": _geometry_metrics(widths, heights, x0s, y0s, total_region_count=len(document.regions), page_count=document.page_count),
+        "zoom": zoom,
+        "bboxHistogram": {
+            "widths": _histogram(widths),
+            "heights": _histogram(heights),
+            "x0": _histogram(x0s),
+            "y0": _histogram(y0s),
+        },
+    }
+
+
+def _build_block_overlays(blocks: list[Block], *, page: Page, viewport_width: float, viewport_height: float, zoom: float, source_pdf_id: str) -> list[dict[str, Any]]:
+    overlays: list[dict[str, Any]] = []
+    for index, block in enumerate(blocks):
+        raw_bbox = block.raw_bbox or block.bbox
+        normalized_bbox = block.normalized_bbox or normalize_bbox(raw_bbox, page_width=page.width or 1.0, page_height=page.height or 1.0)
+        overlays.append(
+            _build_overlay_payload(
+                overlay_id=block.block_id,
+                kind="raw",
+                page_index=page.page_index,
+                raw_bbox=raw_bbox,
+                normalized_bbox=normalized_bbox,
+                page=page,
+                viewport_width=viewport_width,
+                viewport_height=viewport_height,
+                zoom=zoom,
+                source_pdf_id=source_pdf_id,
+                extraction_index=index,
+                font_size=_block_font_size(block),
+                text_preview=_text_preview(block.text),
+                trace_id=None,
+            )
+        )
+    return overlays
+
+
+def _build_region_overlays(regions: list[Region], *, page: Page, viewport_width: float, viewport_height: float, zoom: float, source_pdf_id: str, block_lookup: dict[str, Block]) -> list[dict[str, Any]]:
+    overlays: list[dict[str, Any]] = []
+    for index, region in enumerate(regions):
+        text_preview = _region_text_preview(region, block_lookup)
+        overlays.append(
+            _build_overlay_payload(
+                overlay_id=region.region_id,
+                kind="region",
+                page_index=region.page_index,
+                raw_bbox=region.raw_bbox or region.bbox,
+                normalized_bbox=region.normalized_bbox or normalize_bbox(region.bbox, page_width=page.width or 1.0, page_height=page.height or 1.0),
+                page=page,
+                viewport_width=viewport_width,
+                viewport_height=viewport_height,
+                zoom=zoom,
+                source_pdf_id=source_pdf_id,
+                extraction_index=index,
+                font_size=None,
+                text_preview=text_preview,
+                region_id=region.region_id,
+                confidence=region.confidence,
+                trace_id=region.trace_ids[0] if region.trace_ids else None,
+            )
+        )
+    return overlays
+
+
+def _build_reading_order_overlays(nodes: list[ReadingOrderNode], *, page: Page, viewport_width: float, viewport_height: float, zoom: float, source_pdf_id: str, block_lookup: dict[str, Block]) -> list[dict[str, Any]]:
+    overlays: list[dict[str, Any]] = []
+    for index, node in enumerate(nodes):
+        block = block_lookup.get(node.block_id)
+        raw_bbox = node.raw_bbox or node.bbox
+        normalized_bbox = node.normalized_bbox or normalize_bbox(raw_bbox, page_width=page.width or 1.0, page_height=page.height or 1.0)
+        overlays.append(
+            _build_overlay_payload(
+                overlay_id=node.node_id,
+                kind="reading-order",
+                page_index=node.page_index,
+                raw_bbox=raw_bbox,
+                normalized_bbox=normalized_bbox,
+                page=page,
+                viewport_width=viewport_width,
+                viewport_height=viewport_height,
+                zoom=zoom,
+                source_pdf_id=source_pdf_id,
+                extraction_index=index,
+                font_size=_block_font_size(block) if block else None,
+                text_preview=_text_preview(block.text) if block else None,
+                inferred_order=node.order_index,
+                region_id=node.region_id,
+                trace_id=node.trace_ids[0] if node.trace_ids else None,
+            )
+        )
+    return overlays
+
+
+def _build_unknown_overlays(unknown_regions: list[UnknownRegion], *, page: Page, viewport_width: float, viewport_height: float, zoom: float, source_pdf_id: str) -> list[dict[str, Any]]:
+    overlays: list[dict[str, Any]] = []
+    for index, unknown in enumerate(unknown_regions):
+        overlays.append(
+            _build_overlay_payload(
+                overlay_id=unknown.unknown_region_id,
+                kind="unclassified",
+                page_index=unknown.page_index,
+                raw_bbox=unknown.raw_bbox or unknown.bbox,
+                normalized_bbox=unknown.normalized_bbox or normalize_bbox(unknown.bbox, page_width=page.width or 1.0, page_height=page.height or 1.0),
+                page=page,
+                viewport_width=viewport_width,
+                viewport_height=viewport_height,
+                zoom=zoom,
+                source_pdf_id=source_pdf_id,
+                extraction_index=index,
+                font_size=None,
+                text_preview=_text_preview(unknown.reason),
+                trace_id=unknown.trace_ids[0] if unknown.trace_ids else None,
+            )
+        )
+    return overlays
+
+
+def _build_overlay_payload(
+    *,
+    overlay_id: str,
+    kind: str,
+    page_index: int,
+    raw_bbox: BoundingBox,
+    normalized_bbox: BoundingBox,
+    page: Page,
+    viewport_width: float,
+    viewport_height: float,
+    zoom: float,
+    source_pdf_id: str,
+    extraction_index: int | None,
+    font_size: float | None,
+    text_preview: str | None,
+    region_id: str | None = None,
+    inferred_order: int | None = None,
+    confidence: float | None = None,
+    trace_id: str | None = None,
+) -> dict[str, Any]:
+    raw_to_normalized = {
+        "xScale": 1.0 / max(page.width or 1.0, 1.0),
+        "yScale": 1.0 / max(page.height or 1.0, 1.0),
+    }
+    normalized_to_viewport = {
+        "xScale": viewport_width,
+        "yScale": viewport_height,
+    }
+    viewport_bbox = BoundingBox(
+        x0=normalized_bbox.x0 * viewport_width,
+        y0=normalized_bbox.y0 * viewport_height,
+        x1=normalized_bbox.x1 * viewport_width,
+        y1=normalized_bbox.y1 * viewport_height,
+    )
+    validation_issues = collect_bbox_geometry_issues(raw_bbox, page_width=page.width, page_height=page.height)
+    validation_issues.extend(collect_bbox_geometry_issues(normalized_bbox, normalized=True))
+    transforms = [
+        {
+            "stage": "raw_to_normalized",
+            "inputBBox": _bbox_dict(raw_bbox),
+            "outputBBox": _bbox_dict(normalized_bbox),
+            "calculation": raw_to_normalized,
+        },
+        {
+            "stage": "normalized_to_viewport",
+            "inputBBox": _bbox_dict(normalized_bbox),
+            "outputBBox": _bbox_dict(viewport_bbox),
+            "calculation": normalized_to_viewport,
+        },
+    ]
+    return {
+        "id": overlay_id,
+        "kind": kind,
+        "pageIndex": page_index,
+        "bbox": _bbox_dict(raw_bbox),
+        "rawBBox": _bbox_dict(raw_bbox),
+        "normalizedBBox": _bbox_dict(normalized_bbox),
+        "viewportBBox": _bbox_dict(viewport_bbox),
+        "pageWidth": page.width,
+        "pageHeight": page.height,
+        "viewportWidth": viewport_width,
+        "viewportHeight": viewport_height,
+        "zoom": zoom,
+        "sourcePdfId": source_pdf_id,
+        "extractionIndex": extraction_index,
+        "fontSize": font_size,
+        "textPreview": text_preview,
+        "regionId": region_id,
+        "inferredOrder": inferred_order,
+        "confidence": confidence,
+        "trace": {"traceId": trace_id} if trace_id else None,
+        "transformChain": transforms,
+        "validationIssues": validation_issues,
+    }
+
+
+def _geometry_metrics(widths: list[float], heights: list[float], x0s: list[float], y0s: list[float], *, total_region_count: int, page_count: int) -> dict[str, Any]:
+    if not widths or not heights:
+        return {
+            "avgBBoxWidth": 0.0,
+            "avgBBoxHeight": 0.0,
+            "bboxVariance": 0.0,
+            "coordinateSpread": {"x": 0.0, "y": 0.0},
+            "regionDensity": 0.0,
+            "suspiciousFlags": ["empty_geometry"],
+        }
+
+    width_mean = mean(widths)
+    height_mean = mean(heights)
+    width_var = pstdev(widths) ** 2 if len(widths) > 1 else 0.0
+    height_var = pstdev(heights) ** 2 if len(heights) > 1 else 0.0
+    spread_x = max(x0s) - min(x0s) if x0s else 0.0
+    spread_y = max(y0s) - min(y0s) if y0s else 0.0
+    suspicious: list[str] = []
+    if width_var < 1e-6 and height_var < 1e-6:
+        suspicious.append("collapsed_bbox_distribution")
+    if len(set((round(width, 3), round(height, 3)) for width, height in zip(widths, heights))) <= 1 and len(widths) > 2:
+        suspicious.append("repeated_bbox_pattern")
+    return {
+        "avgBBoxWidth": width_mean,
+        "avgBBoxHeight": height_mean,
+        "bboxVariance": (width_var + height_var) / 2.0,
+        "bboxVarianceWidth": width_var,
+        "bboxVarianceHeight": height_var,
+        "coordinateSpread": {"x": spread_x, "y": spread_y},
+        "regionDensity": total_region_count / max(page_count, 1),
+        "suspiciousFlags": suspicious,
+    }
+
+
+def _histogram(values: list[float], bins: int = 10) -> dict[str, Any]:
+    if not values:
+        return {"bins": [], "counts": []}
+    minimum = min(values)
+    maximum = max(values)
+    if minimum == maximum:
+        return {"bins": [minimum], "counts": [len(values)]}
+    step = (maximum - minimum) / bins
+    edges = [minimum + (step * index) for index in range(bins + 1)]
+    counts = [0 for _ in range(bins)]
+    for value in values:
+        index = min(int((value - minimum) / step), bins - 1)
+        counts[index] += 1
+    return {"bins": edges, "counts": counts}
+
+
+def _block_lookup(document: Document) -> dict[str, Block]:
+    lookup: dict[str, Block] = {}
+    for page in document.pages:
+        for block in page.blocks:
+            lookup[block.block_id] = block
+    return lookup
+
+
+def _page_blocks(document: Document, page_index: int) -> list[Block]:
+    for page in document.pages:
+        if page.page_index == page_index:
+            return list(page.blocks)
+    return []
+
+
+def _block_font_size(block: Block | None) -> float | None:
+    if block is None:
+        return None
+    sizes = [span.font_size for line in block.lines for span in line.spans if span.font_size is not None]
+    if not sizes:
+        return None
+    return float(mean(sizes))
+
+
+def _text_preview(text: str | None, *, limit: int = 80) -> str | None:
+    if not text:
+        return None
+    collapsed = " ".join(text.split())
+    return collapsed[:limit]
+
+
+def _region_text_preview(region: Region, block_lookup: dict[str, Block]) -> str | None:
+    texts = [block_lookup[block_id].text for block_id in region.block_ids if block_id in block_lookup]
+    if texts:
+        return _text_preview(" ".join(texts))
+    return None
+
+
+def _bbox_dict(box: BoundingBox) -> dict[str, float]:
+    return {"x0": box.x0, "y0": box.y0, "x1": box.x1, "y1": box.y1}

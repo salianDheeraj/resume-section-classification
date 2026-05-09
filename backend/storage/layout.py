@@ -9,7 +9,7 @@ ArtifactKind = Literal["raw", "normalized", "traces", "overlays"]
 
 @dataclass(slots=True)
 class StorageLayout:
-    root: Path = Path("artifacts")
+    root: Path = Path.home() / "resume-artifact-store"
 
     @property
     def artifacts_dir(self) -> Path:

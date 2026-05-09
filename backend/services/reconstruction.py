@@ -3,8 +3,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from backend.core.headings.pipeline import HeadingDetectionStage
 from backend.core.grouping.pipeline import RegionGroupingStage
 from backend.core.reading_graph.pipeline import ReadingGraphStage
+from backend.core.sections.pipeline import SectionReconstructionStage
 from backend.models import Document
 from backend.storage.artifacts import ArtifactStore
 
@@ -16,10 +18,14 @@ class ReconstructionPipeline:
     def reconstruct(self, document: Document) -> Document:
         ordered = ReadingGraphStage(store=self.store)
         grouped = RegionGroupingStage(store=self.store)
+        headings = HeadingDetectionStage(store=self.store)
+        sections = SectionReconstructionStage(store=self.store)
         # The stages are async in the shared pipeline interface, but the concrete
         # reconstruction flow stays synchronous and deterministic here.
         ordered_document = _run_sync_stage(ordered, document)
-        return _run_sync_stage(grouped, ordered_document)
+        grouped_document = _run_sync_stage(grouped, ordered_document)
+        headed_document = _run_sync_stage(headings, grouped_document)
+        return _run_sync_stage(sections, headed_document)
 
 
 def _run_sync_stage(stage, document: Document) -> Document:

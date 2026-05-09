@@ -25,4 +25,9 @@ Thumbs.db
 
 # Generated artifacts and graphify outputs
 graphify-out/
+artifacts/
+artifacts
 artifacts-test/
+
+# Local environment files
+.env

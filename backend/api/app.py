@@ -5,10 +5,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from backend.api.routes.debugging import router as debugging_router
-from backend.api.routes.health import router as health_router
 from backend.api.routes.geometry import router as geometry_router
+from backend.api.routes.health import router as health_router
 from backend.api.routes.processing import router as processing_router
 from backend.core.config import Settings, get_settings
+from backend.workers import BackgroundJobManager
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -20,6 +21,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         storage_layout.ensure()
         app.state.settings = runtime_settings
         app.state.storage_layout = storage_layout
+        app.state.job_manager = BackgroundJobManager(concurrency_limit=runtime_settings.background_job_limit)
         yield
 
     app = FastAPI(

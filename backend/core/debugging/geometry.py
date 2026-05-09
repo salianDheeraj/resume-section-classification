@@ -7,7 +7,7 @@ from statistics import mean, pstdev
 from typing import Any
 
 from backend.core.extraction.geometry import collect_bbox_geometry_issues, normalize_bbox
-from backend.models import Block, BoundingBox, Document, Page, ReadingOrderNode, Region, UnknownRegion
+from backend.models import Block, BoundingBox, CandidateHeading, Document, Page, ReadingOrderNode, Region, UnknownRegion
 
 
 @dataclass(slots=True)
@@ -93,6 +93,16 @@ def build_geometry_debug_payload(bundle: DocumentBundle, *, zoom: float = 1.0, c
                 source_pdf_id=base_document.document_id,
             )
         )
+        overlays.extend(
+            _build_heading_overlays(
+                grouped_document.candidate_headings,
+                page=page,
+                viewport_width=viewport_width,
+                viewport_height=viewport_height,
+                zoom=zoom,
+                source_pdf_id=base_document.document_id,
+            )
+        )
 
         page_widths = [overlay["bbox"]["x1"] - overlay["bbox"]["x0"] for overlay in overlays if overlay.get("bbox")]
         page_heights = [overlay["bbox"]["y1"] - overlay["bbox"]["y0"] for overlay in overlays if overlay.get("bbox")]
@@ -113,6 +123,7 @@ def build_geometry_debug_payload(bundle: DocumentBundle, *, zoom: float = 1.0, c
                 "rawBlockCount": len(page_blocks),
                 "regionCount": len(page_regions),
                 "readingOrderCount": len(page_nodes),
+                "headingCount": len([heading for heading in grouped_document.candidate_headings if heading.page_index == page_index]),
                 "unknownRegionCount": len(page_unknowns),
                 "overlays": overlays,
             }
@@ -274,6 +285,36 @@ def _build_unknown_overlays(unknown_regions: list[UnknownRegion], *, page: Page,
     return overlays
 
 
+def _build_heading_overlays(headings: list[CandidateHeading], *, page: Page, viewport_width: float, viewport_height: float, zoom: float, source_pdf_id: str) -> list[dict[str, Any]]:
+    overlays: list[dict[str, Any]] = []
+    for heading in headings:
+        if heading.page_index != page.page_index:
+            continue
+        raw_bbox = heading.raw_bbox or heading.bbox
+        normalized_bbox = heading.normalized_bbox or normalize_bbox(raw_bbox, page_width=page.width or 1.0, page_height=page.height or 1.0)
+        overlays.append(
+            _build_overlay_payload(
+                overlay_id=heading.heading_id,
+                kind="heading",
+                page_index=heading.page_index,
+                raw_bbox=raw_bbox,
+                normalized_bbox=normalized_bbox,
+                page=page,
+                viewport_width=viewport_width,
+                viewport_height=viewport_height,
+                zoom=zoom,
+                source_pdf_id=source_pdf_id,
+                extraction_index=None,
+                font_size=None,
+                text_preview=heading.text,
+                label=heading.text,
+                confidence=heading.score,
+                trace_id=heading.trace_ids[0] if heading.trace_ids else None,
+            )
+        )
+    return overlays
+
+
 def _build_overlay_payload(
     *,
     overlay_id: str,
@@ -291,6 +332,7 @@ def _build_overlay_payload(
     text_preview: str | None,
     region_id: str | None = None,
     inferred_order: int | None = None,
+    label: str | None = None,
     confidence: float | None = None,
     trace_id: str | None = None,
 ) -> dict[str, Any]:
@@ -343,6 +385,7 @@ def _build_overlay_payload(
         "textPreview": text_preview,
         "regionId": region_id,
         "inferredOrder": inferred_order,
+        "label": label,
         "confidence": confidence,
         "trace": {"traceId": trace_id} if trace_id else None,
         "transformChain": transforms,

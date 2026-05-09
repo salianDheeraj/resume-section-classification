@@ -20,12 +20,19 @@ type SectionBand = {
 
 type UploadResponse = {
   success: boolean;
-  document_id: string;
-  parser_version: string;
-  page_count: number;
-  region_count: number;
-  unknown_region_count: number;
+  job_id: string;
+  status: string;
+  filename: string;
   message: string;
+};
+
+type JobStatusResponse = {
+  success: boolean;
+  job_id: string;
+  status: "pending" | "running" | "succeeded" | "failed" | "cancelled";
+  document_id?: string | null;
+  message: string;
+  error?: string | null;
 };
 
 export function VisualizationShell() {
@@ -167,9 +174,31 @@ export function VisualizationShell() {
       }
 
       const data = (await response.json()) as UploadResponse;
-      setBackendDocumentId(data.document_id);
-      setDocumentId(data.document_id);
-      setBackendStatus(`Processed (${data.page_count} pages, ${data.region_count} regions)`);
+      setBackendStatus("Processing in backend...");
+
+      for (let attempt = 0; attempt < 120; attempt += 1) {
+        const statusResponse = await fetch(`/api/resume/status/${data.job_id}`);
+        if (!statusResponse.ok) {
+          throw new Error(`Backend status failed: ${statusResponse.statusText}`);
+        }
+        const statusData = (await statusResponse.json()) as JobStatusResponse;
+        setBackendStatus(statusData.message);
+
+        if (statusData.status === "succeeded" && statusData.document_id) {
+          setBackendDocumentId(statusData.document_id);
+          setDocumentId(statusData.document_id);
+          setBackendStatus("Processed and geometry loaded");
+          return;
+        }
+
+        if (statusData.status === "failed" || statusData.status === "cancelled") {
+          throw new Error(statusData.error || statusData.message);
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
+
+      throw new Error("Backend processing timed out");
     } catch (uploadError) {
       const message = uploadError instanceof Error ? uploadError.message : "Backend upload failed";
       setBackendStatus(`Failed: ${message}`);

@@ -8,10 +8,13 @@ from pathlib import Path
 from typing import Any
 
 from backend.core.config import get_settings
+from backend.core.headings.pipeline import HeadingDetectionStage
 from backend.core.grouping.pipeline import RegionGroupingStage
 from backend.core.normalization.pipeline import GeometryNormalizationStage
+from backend.core.overlays.pipeline import OverlayGenerationStage
 from backend.core.pipeline import PipelineContext, PipelineStage
 from backend.core.reading_graph.pipeline import ReadingGraphStage
+from backend.core.sections.pipeline import SectionReconstructionStage
 from backend.models import Document
 from backend.storage.artifacts import ArtifactStore
 from backend.storage.layout import StorageLayout
@@ -42,7 +45,7 @@ class ReplaySession:
     document_id: str
     storage_root: Path
     stages: dict[str, ReplaySnapshot] = field(default_factory=dict)
-    """Snapshots by stage name: extraction, normalization, ordering, grouping, headings."""
+    """Snapshots by stage name: extraction, normalization, ordering, grouping, headings, sections, overlays."""
 
     @property
     def storage_layout(self) -> StorageLayout:
@@ -72,6 +75,9 @@ class ReplaySession:
             "normalized": "normalized",
             "ordering": "normalized",
             "grouping": "normalized",
+            "headings": "normalized",
+            "sections": "normalized",
+            "overlays": "overlays",
         }
         kind = kind_mapping.get(stage, "normalized")
 
@@ -111,6 +117,9 @@ class ReplaySession:
             "normalization": GeometryNormalizationStage(),
             "ordering": ReadingGraphStage(),
             "grouping": RegionGroupingStage(),
+            "headings": HeadingDetectionStage(),
+            "sections": SectionReconstructionStage(),
+            "overlays": OverlayGenerationStage(),
         }
 
         if stage_name not in stages:

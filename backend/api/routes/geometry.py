@@ -35,7 +35,11 @@ def _load_bundle(layout: StorageLayout, document_id: str) -> DocumentBundle:
         raw=_load_document_artifact(layout, document_id, kind="raw", stage_suffix="stage1_raw"),
         normalized=_load_document_artifact(layout, document_id, kind="normalized", stage_suffix="stage2_normalized"),
         ordered=_load_document_artifact(layout, document_id, kind="normalized", stage_suffix="stage3_ordered"),
-        grouped=_load_document_artifact(layout, document_id, kind="normalized", stage_suffix="stage4_regions"),
+        grouped=(
+            _load_document_artifact(layout, document_id, kind="normalized", stage_suffix="stage6_sections")
+            or _load_document_artifact(layout, document_id, kind="normalized", stage_suffix="stage5_headings")
+            or _load_document_artifact(layout, document_id, kind="normalized", stage_suffix="stage4_regions")
+        ),
     )
 
 

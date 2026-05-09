@@ -8,6 +8,7 @@ from statistics import median
 from typing import Any
 
 from backend.core.extraction.geometry import bbox_union, normalize_bbox
+from backend.core.grouping.adaptive import AdaptiveMetrics, compute_adaptive_metrics
 from backend.core.grouping.artifacts import save_regions_artifact
 from backend.core.reading_graph.ordering import build_reading_graph
 from backend.models import Block, Document, Page, ParseTrace, Region, UnknownRegion
@@ -48,6 +49,7 @@ def form_regions(document: Document, *, store: ArtifactStore | None = None) -> D
     grouped.regions = []
     grouped.unknown_regions = []
 
+    metrics = compute_adaptive_metrics(grouped)
     block_lookup = _block_lookup(grouped)
     pages_debug: list[dict[str, Any]] = []
     regions: list[Region] = []
@@ -57,10 +59,10 @@ def form_regions(document: Document, *, store: ArtifactStore | None = None) -> D
         stage="grouping",
         event="regions_formed",
         created_at=datetime.now(timezone.utc),
-        details={"page_count": grouped.page_count},
+        details={"page_count": grouped.page_count, "adaptive_metrics": metrics.to_dict()},
     )
 
-    clusters = _cluster_blocks(grouped, block_lookup)
+    clusters = _cluster_blocks(grouped, block_lookup, metrics)
     page_lookup = {page.page_index: page for page in grouped.pages}
     for cluster_index, cluster in enumerate(clusters):
         page_debug = _finalize_cluster(
@@ -81,6 +83,7 @@ def form_regions(document: Document, *, store: ArtifactStore | None = None) -> D
         "created_at": datetime.now(timezone.utc).isoformat(),
         "region_count": len(regions),
         "unknown_region_count": len(unknown_regions),
+        "adaptive_metrics": metrics.to_dict(),
         "pages": pages_debug,
         "trace_id": region_trace.trace_id,
     }
@@ -103,7 +106,7 @@ def _block_lookup(document: Document) -> dict[str, Block]:
     return lookup
 
 
-def _cluster_blocks(document: Document, block_lookup: dict[str, Block]) -> list[RegionCluster]:
+def _cluster_blocks(document: Document, block_lookup: dict[str, Block], metrics: AdaptiveMetrics) -> list[RegionCluster]:
     clusters: list[RegionCluster] = []
     nodes_by_page: dict[int, list[str]] = defaultdict(list)
     for node in sorted(document.reading_order_nodes, key=lambda item: item.order_index):
@@ -117,6 +120,11 @@ def _cluster_blocks(document: Document, block_lookup: dict[str, Block]) -> list[
         current = RegionCluster(page_index=page.page_index, blocks=[ordered_blocks[0]])
         for previous, current_block in zip(ordered_blocks, ordered_blocks[1:]):
             score, reasons = _continuity_score(previous, current_block, page)
+            vertical_gap = max(0.0, current_block.bbox.y0 - previous.bbox.y1)
+            adaptive_break_gap = max(metrics.median_vertical_gap * 4.0, (page.height or metrics.page_height) * 0.08)
+            if vertical_gap > adaptive_break_gap:
+                score = 0.0
+                reasons.append(f"adaptive_break_gap={round(vertical_gap, 2)}")
             if score >= 0.56:
                 current.blocks.append(current_block)
                 current.pair_scores.append(score)

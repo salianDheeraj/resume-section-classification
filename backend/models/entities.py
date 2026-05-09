@@ -115,11 +115,13 @@ class CandidateHeading(BaseModel):
 
     heading_id: str = Field(default_factory=lambda: f"heading_{uuid4().hex}")
     text: str
+    normalized_text: str = ""
     page_index: int
     bbox: BoundingBox
     raw_bbox: BoundingBox | None = None
     normalized_bbox: BoundingBox | None = None
     score: float = 0.0
+    reason_codes: list[str] = Field(default_factory=list)
     source_node_id: str | None = None
     region_id: str | None = None
     trace_ids: list[str] = Field(default_factory=list)
@@ -133,6 +135,8 @@ class Section(BaseModel):
     start_page: int
     end_page: int
     order_index: int = 0
+    confidence: float = 0.0
+    reason_codes: list[str] = Field(default_factory=list)
     heading_candidate_id: str | None = None
     region_ids: list[str] = Field(default_factory=list)
     unknown_region_ids: list[str] = Field(default_factory=list)

@@ -23,7 +23,8 @@ class Settings(BaseSettings):
     api_prefix: str = "/api"
     debug: bool = False
     parser_version: str = PARSER_VERSION
-    storage_root: Path = Field(default=Path("artifacts"))
+    storage_root: Path = Field(default_factory=lambda: Path.home() / "resume-artifact-store")
+    artifact_retention_days: int = 7
     background_job_limit: int = 4
 
     def storage_layout(self) -> StorageLayout:

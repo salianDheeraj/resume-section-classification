@@ -1,4 +1,6 @@
-export type OverlayKind = "raw" | "region" | "reading-order" | "heading" | "unclassified";
+export type OverlayKind = "raw" | "region" | "reading-order" | "heading" | "unclassified" | "section";
+
+export type VisualizationMode = "semantic-sections" | "child-groups" | "raw-regions";
 
 export type TraceMetadata = {
   traceId?: string;
@@ -43,6 +45,7 @@ export type OverlayItem = {
   confidence?: number;
   trace?: TraceMetadata;
   raw?: Record<string, unknown>;
+  metadata?: Record<string, unknown>;
   transformChain?: Array<{
     stage: string;
     inputBBox: BoundingBox;

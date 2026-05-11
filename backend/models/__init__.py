@@ -9,6 +9,7 @@ from backend.models.entities import (
     ReadingOrderNode,
     Region,
     Section,
+    SectionType,
     Span,
     UnknownRegion,
 )
@@ -24,6 +25,7 @@ __all__ = [
     "ReadingOrderNode",
     "Region",
     "Section",
+    "SectionType",
     "Span",
     "UnknownRegion",
 ]

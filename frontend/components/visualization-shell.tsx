@@ -6,9 +6,9 @@ import { Inspector } from "@/components/inspector";
 import { PdfViewer } from "@/components/pdf-viewer";
 import { usePdfViewer } from "@/hooks/usePdfViewer";
 import { sampleDocument } from "@/lib/sample-data";
-import type { OverlayKind, OverlayItem, VisualizationDocument } from "@/lib/visualization-types";
+import type { OverlayKind, OverlayItem, VisualizationDocument, VisualizationMode } from "@/lib/visualization-types";
 
-const overlayKinds: OverlayKind[] = ["raw", "region", "reading-order", "heading", "unclassified"];
+const overlayKinds: OverlayKind[] = ["raw", "region", "reading-order", "heading", "unclassified", "section"];
 
 type SectionBand = {
   id: string;
@@ -41,12 +41,14 @@ export function VisualizationShell() {
   const [opacity, setOpacity] = useState(0.75);
   const [documentId, setDocumentId] = useState<string | null>(null);
   const [geometryDocument, setGeometryDocument] = useState<VisualizationDocument | null>(null);
+  const [visualizationMode, setVisualizationMode] = useState<VisualizationMode>("semantic-sections");
   const [visibleKinds, setVisibleKinds] = useState<Record<OverlayKind, boolean>>({
     raw: true,
     region: true,
     "reading-order": true,
     heading: true,
     unclassified: true,
+    section: true,
   });
   const [selectedOverlay, setSelectedOverlay] = useState<OverlayItem | null>(null);
   const [backendStatus, setBackendStatus] = useState<string>("Idle");
@@ -304,6 +306,25 @@ export function VisualizationShell() {
                 ))}
               </div>
             </ControlBlock>
+
+            <ControlBlock label="Visualization mode">
+              <div className="flex flex-wrap gap-2">
+                {(["semantic-sections", "child-groups", "raw-regions"] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    className={`rounded-full border px-3 py-1.5 text-[11px] uppercase tracking-[0.22em] transition ${
+                      visualizationMode === mode
+                        ? "border-[var(--accent-ink)]/55 bg-[var(--accent-ink)]/14 text-[#fff5e9]"
+                        : "border-white/10 bg-white/5 text-white/46"
+                    }`}
+                    onClick={() => setVisualizationMode(mode)}
+                  >
+                    {mode.replace(/-/g, " ")}
+                  </button>
+                ))}
+              </div>
+            </ControlBlock>
           </div>
         </div>
       </header>
@@ -351,6 +372,7 @@ export function VisualizationShell() {
             selectedOverlayId={selectedOverlay?.id ?? null}
             onSelectOverlay={setSelectedOverlay}
             sectionBands={sectionBands}
+            visualizationMode={visualizationMode}
           />
         </div>
 

@@ -23,6 +23,7 @@ class RegionCluster:
     blocks: list[Block] = field(default_factory=list)
     pair_scores: list[float] = field(default_factory=list)
     pair_reasons: list[list[str]] = field(default_factory=list)
+    merge_decisions: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def confidence(self) -> float:
@@ -79,11 +80,13 @@ def form_regions(document: Document, *, store: ArtifactStore | None = None) -> D
     grouped.unknown_regions = unknown_regions
     grouped.traces.append(region_trace)
     grouped.metadata = dict(grouped.metadata)
+    region_statistics = _build_region_statistics(grouped, regions, unknown_regions)
     grouped.metadata["regions"] = {
         "created_at": datetime.now(timezone.utc).isoformat(),
         "region_count": len(regions),
         "unknown_region_count": len(unknown_regions),
         "adaptive_metrics": metrics.to_dict(),
+        "summary": region_statistics,
         "pages": pages_debug,
         "trace_id": region_trace.trace_id,
     }
@@ -119,13 +122,30 @@ def _cluster_blocks(document: Document, block_lookup: dict[str, Block], metrics:
             continue
         current = RegionCluster(page_index=page.page_index, blocks=[ordered_blocks[0]])
         for previous, current_block in zip(ordered_blocks, ordered_blocks[1:]):
-            score, reasons = _continuity_score(previous, current_block, page)
+            score, reasons, details = _continuity_score(previous, current_block, page, metrics)
             vertical_gap = max(0.0, current_block.bbox.y0 - previous.bbox.y1)
-            adaptive_break_gap = max(metrics.median_vertical_gap * 4.0, (page.height or metrics.page_height) * 0.08)
+            adaptive_break_gap = metrics.spacing_threshold(1.75)
+            decision = "merge"
             if vertical_gap > adaptive_break_gap:
                 score = 0.0
-                reasons.append(f"adaptive_break_gap={round(vertical_gap, 2)}")
-            if score >= 0.56:
+                decision = "break"
+                reasons.append(f"adaptive_break_gap={round(vertical_gap, 2)}>{round(adaptive_break_gap, 2)}")
+            elif score < 0.56:
+                decision = "break"
+            decision_debug = {
+                "page_index": page.page_index,
+                "previous_block_id": previous.block_id,
+                "current_block_id": current_block.block_id,
+                "vertical_gap": round(vertical_gap, 2),
+                "gap_threshold": round(adaptive_break_gap, 2),
+                "continuity_score": round(score, 4),
+                "merge_threshold": 0.56,
+                "decision": decision,
+                "reason_codes": list(dict.fromkeys(reasons)),
+            }
+            decision_debug.update(details)
+            current.merge_decisions.append(decision_debug)
+            if decision == "merge":
                 current.blocks.append(current_block)
                 current.pair_scores.append(score)
                 current.pair_reasons.append(reasons)
@@ -158,8 +178,18 @@ def _finalize_cluster(
         "page_index": page_index,
         "cluster_index": cluster_index,
         "block_ids": block_ids,
+        "block_count": len(block_ids),
+        "bbox": {
+            "x0": round(cluster_bbox.x0, 2),
+            "y0": round(cluster_bbox.y0, 2),
+            "x1": round(cluster_bbox.x1, 2),
+            "y1": round(cluster_bbox.y1, 2),
+            "width": round(cluster_bbox.width, 2),
+            "height": round(cluster_bbox.height, 2),
+        },
         "pair_scores": [round(score, 4) for score in cluster.pair_scores],
         "pair_reasons": cluster.pair_reasons,
+        "merge_decisions": cluster.merge_decisions,
         "confidence": round(cluster.confidence, 4),
     }
     if cluster.confidence < 0.5 or len(cluster.blocks) == 1:
@@ -194,17 +224,17 @@ def _finalize_cluster(
     return debug
 
 
-def _continuity_score(previous: Block, current: Block, page) -> tuple[float, list[str]]:
-    page_width = page.width or 1.0
-    page_height = page.height or 1.0
+def _continuity_score(previous: Block, current: Block, page, metrics: AdaptiveMetrics) -> tuple[float, list[str], dict[str, float]]:
+    page_width = page.width or metrics.page_width or 1.0
     vertical_gap = max(0.0, current.bbox.y0 - previous.bbox.y1)
-    gap_limit = max(page_height * 0.05, 18.0)
+    gap_limit = metrics.spacing_threshold(1.5)
     spacing_score = max(0.0, 1.0 - min(vertical_gap / gap_limit, 1.0))
     x_shift = abs(current.bbox.x0 - previous.bbox.x0)
-    alignment_limit = max(page_width * 0.12, 18.0)
+    alignment_limit = metrics.alignment_threshold(1.0)
     alignment_score = max(0.0, 1.0 - min(x_shift / alignment_limit, 1.0))
     typography_score = _typography_continuity(previous, current)
-    width_score = max(0.0, 1.0 - min(abs(current.bbox.width - previous.bbox.width) / max(page_width * 0.2, 24.0), 1.0))
+    width_limit = metrics.width_variance_threshold(1.0)
+    width_score = max(0.0, 1.0 - min(abs(current.bbox.width - previous.bbox.width) / width_limit, 1.0))
     score = (0.4 * spacing_score) + (0.25 * alignment_score) + (0.25 * typography_score) + (0.1 * width_score)
     reasons = [
         f"spacing={round(spacing_score, 3)}",
@@ -213,7 +243,17 @@ def _continuity_score(previous: Block, current: Block, page) -> tuple[float, lis
         f"width={round(width_score, 3)}",
         f"gap={round(vertical_gap, 2)}",
     ]
-    return max(0.0, min(score, 1.0)), reasons
+    details = {
+        "vertical_gap": round(vertical_gap, 2),
+        "spacing_threshold": round(gap_limit, 2),
+        "alignment_shift": round(x_shift, 2),
+        "alignment_threshold": round(alignment_limit, 2),
+        "width_delta": round(abs(current.bbox.width - previous.bbox.width), 2),
+        "width_threshold": round(width_limit, 2),
+        "typography_score": round(typography_score, 3),
+        "page_width": round(page_width, 2),
+    }
+    return max(0.0, min(score, 1.0)), reasons, details
 
 
 def _typography_continuity(previous: Block, current: Block) -> float:
@@ -258,3 +298,44 @@ def _unknown_reason(cluster: RegionCluster) -> str:
     if cluster.pair_scores and sum(cluster.pair_scores) / len(cluster.pair_scores) < 0.5:
         return "cluster coherence below region threshold"
     return "insufficient continuity to justify region formation"
+
+
+def _build_region_statistics(document: Document, regions: list[Region], unknown_regions: list[UnknownRegion]) -> dict[str, Any]:
+    page_lookup = {page.page_index: page for page in document.pages}
+    region_sizes = [len(region.block_ids) for region in regions]
+    largest_region_size = max(region_sizes) if region_sizes else 0
+    average_blocks_per_region = round(sum(region_sizes) / len(region_sizes), 4) if region_sizes else 0.0
+    suspicious_regions: list[dict[str, Any]] = []
+
+    for region in regions:
+        page = page_lookup.get(region.page_index)
+        page_height = float(page.height or 1.0) if page is not None else 1.0
+        if len(region.block_ids) >= 6 or region.bbox.height >= page_height * 0.35:
+            suspicious_regions.append(
+                {
+                    "region_id": region.region_id,
+                    "page_index": region.page_index,
+                    "block_count": len(region.block_ids),
+                    "bbox_height": round(region.bbox.height, 2),
+                    "page_height": round(page_height, 2),
+                }
+            )
+
+    page_region_counts = defaultdict(int)
+    for region in regions:
+        page_region_counts[region.page_index] += 1
+
+    page_unknown_counts = defaultdict(int)
+    for unknown in unknown_regions:
+        page_unknown_counts[unknown.page_index] += 1
+
+    return {
+        "total_raw_blocks": sum(len(page.blocks) for page in document.pages),
+        "total_grouped_regions": len(regions),
+        "total_unknown_regions": len(unknown_regions),
+        "average_blocks_per_region": average_blocks_per_region,
+        "largest_region_size": largest_region_size,
+        "page_region_counts": dict(sorted(page_region_counts.items())),
+        "page_unknown_counts": dict(sorted(page_unknown_counts.items())),
+        "suspicious_giant_regions": suspicious_regions,
+    }

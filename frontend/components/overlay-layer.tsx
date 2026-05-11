@@ -3,14 +3,15 @@
 import { useMemo } from "react";
 
 import { normalizedToViewportBox } from "@/lib/overlay-mapping";
-import type { OverlayItem, OverlayKind, PageSize } from "@/lib/visualization-types";
+import type { OverlayItem, OverlayKind, PageSize, VisualizationMode } from "@/lib/visualization-types";
 
 const kindStyles: Record<OverlayKind, { stroke: string; fill: string; label: string }> = {
-  raw: { stroke: "#d49a6a", fill: "rgba(212, 154, 106, 0.14)", label: "RAW" },
-  region: { stroke: "#62c6b3", fill: "rgba(98, 198, 179, 0.14)", label: "REGION" },
-  "reading-order": { stroke: "#a686e9", fill: "rgba(166, 134, 233, 0.12)", label: "ORDER" },
-  heading: { stroke: "#f0b96f", fill: "rgba(240, 185, 111, 0.12)", label: "HEADING" },
-  unclassified: { stroke: "#f58a8e", fill: "rgba(245, 138, 142, 0.12)", label: "UNCLASSIFIED" },
+  raw: { stroke: "#d49a6a", fill: "rgba(212, 154, 106, 0.08)", label: "RAW" },
+  region: { stroke: "#62c6b3", fill: "rgba(98, 198, 179, 0.1)", label: "REGION" },
+  "reading-order": { stroke: "#a686e9", fill: "rgba(166, 134, 233, 0.08)", label: "ORDER" },
+  heading: { stroke: "#f0b96f", fill: "rgba(240, 185, 111, 0.08)", label: "HEADING" },
+  unclassified: { stroke: "#f58a8e", fill: "rgba(245, 138, 142, 0.08)", label: "UNCLASSIFIED" },
+  section: { stroke: "#2563eb", fill: "rgba(37, 99, 235, 0.2)", label: "SECTION" },
 };
 
 type OverlayLayerProps = {
@@ -21,6 +22,7 @@ type OverlayLayerProps = {
   opacity: number;
   selectedOverlayId: string | null;
   onSelectOverlay: (overlay: OverlayItem) => void;
+  visualizationMode: VisualizationMode;
 };
 
 export function OverlayLayer({
@@ -31,11 +33,24 @@ export function OverlayLayer({
   opacity,
   selectedOverlayId,
   onSelectOverlay,
+  visualizationMode,
 }: OverlayLayerProps) {
-  const visibleOverlays = useMemo(
-    () => overlays.filter((overlay) => visibleKinds[overlay.kind]),
-    [overlays, visibleKinds],
-  );
+  const filteredOverlays = useMemo(() => {
+    return overlays.filter((overlay) => {
+      const isVisible = visibleKinds[overlay.kind];
+      if (!isVisible) return false;
+      if (visualizationMode === "semantic-sections") {
+        return overlay.kind === "section";
+      }
+      if (visualizationMode === "child-groups") {
+        return overlay.kind === "section" || overlay.kind === "region";
+      }
+      if (visualizationMode === "raw-regions") {
+        return overlay.kind !== "section";
+      }
+      return true;
+    });
+  }, [overlays, visibleKinds, visualizationMode]);
 
   return (
     <svg
@@ -46,7 +61,7 @@ export function OverlayLayer({
       preserveAspectRatio="none"
       aria-label="Document overlays"
     >
-      {visibleOverlays.map((overlay) => {
+      {filteredOverlays.map((overlay) => {
         const style = kindStyles[overlay.kind];
         const box = overlay.normalizedBBox
           ? normalizedToViewportBox(overlay.normalizedBBox, {
@@ -62,6 +77,7 @@ export function OverlayLayer({
               height: (overlay.bbox.y1 - overlay.bbox.y0) * zoom,
             };
         const isSelected = selectedOverlayId === overlay.id;
+        const strokeWidth = isSelected ? (overlay.kind === "section" ? 4 : 3) : overlay.kind === "section" ? 2.5 : 1.5;
 
         return (
           <g key={overlay.id} onClick={() => onSelectOverlay(overlay)} style={{ cursor: "pointer" }}>
@@ -72,20 +88,20 @@ export function OverlayLayer({
               height={box.height}
               fill={style.fill}
               stroke={style.stroke}
-              strokeWidth={isSelected ? 3 : 1.5}
+              strokeWidth={strokeWidth}
               opacity={opacity}
-              rx={3}
+              rx={overlay.kind === "section" ? 6 : 3}
             />
             <rect
               x={box.x0}
-              y={Math.max(0, box.y0 - 18)}
-              width={Math.max(72, style.label.length * 8 + 18)}
-              height={16}
+              y={Math.max(0, box.y0 - 20)}
+              width={Math.max(80, style.label.length * 8 + 20)}
+              height={18}
               fill={style.stroke}
-              opacity={0.9}
-              rx={5}
+              opacity={0.95}
+              rx={6}
             />
-            <text x={box.x0 + 8} y={Math.max(12, box.y0 - 6)} fill="#09090b" fontSize="10" fontWeight="700">
+            <text x={box.x0 + 10} y={Math.max(14, box.y0 - 4)} fill="#fff" fontSize="11" fontWeight="700">
               {style.label}
             </text>
           </g>

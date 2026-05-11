@@ -73,7 +73,7 @@ class FailureTaxonomy:
             return FailureKind.ORPHAN_HEADING
         elif "overlap" in reason or "corruption" in reason:
             return FailureKind.OVERLAP_CORRUPTION
-        elif "fragment" in reason or "split" in reason or "paragraph" in reason:
+        elif "fragment" in reason or "split" in reason or "paragraph" in reason or "isolated" in reason or "single block" in reason:
             return FailureKind.FRAGMENTED_PARAGRAPH
         elif "sidebar" in reason or "contamination" in reason:
             return FailureKind.SIDEBAR_CONTAMINATION

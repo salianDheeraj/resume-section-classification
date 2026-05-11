@@ -7,7 +7,7 @@ from statistics import mean, pstdev
 from typing import Any
 
 from backend.core.extraction.geometry import collect_bbox_geometry_issues, normalize_bbox
-from backend.models import Block, BoundingBox, CandidateHeading, Document, Page, ReadingOrderNode, Region, UnknownRegion
+from backend.models import Block, BoundingBox, CandidateHeading, Document, Page, ReadingOrderNode, Region, Section, UnknownRegion
 
 
 @dataclass(slots=True)
@@ -101,6 +101,20 @@ def build_geometry_debug_payload(bundle: DocumentBundle, *, zoom: float = 1.0, c
                 viewport_height=viewport_height,
                 zoom=zoom,
                 source_pdf_id=base_document.document_id,
+            )
+        )
+        overlays.extend(
+            _build_section_overlays(
+                [section for section in grouped_document.sections if section.start_page <= page_index <= section.end_page],
+                page=page,
+                viewport_width=viewport_width,
+                viewport_height=viewport_height,
+                zoom=zoom,
+                source_pdf_id=base_document.document_id,
+                page_regions={region.region_id: region for region in grouped_document.regions},
+                page_unknowns={unknown.unknown_region_id: unknown for unknown in grouped_document.unknown_regions},
+                all_regions=grouped_document.regions,
+                all_unknown_regions=grouped_document.unknown_regions,
             )
         )
 
@@ -315,6 +329,134 @@ def _build_heading_overlays(headings: list[CandidateHeading], *, page: Page, vie
     return overlays
 
 
+def _build_section_overlays(
+    sections: list[Section],
+    *,
+    page: Page,
+    viewport_width: float,
+    viewport_height: float,
+    zoom: float,
+    source_pdf_id: str,
+    page_regions: dict[str, Region],
+    page_unknowns: dict[str, UnknownRegion],
+    all_regions: list[Region] | None = None,
+    all_unknown_regions: list[UnknownRegion] | None = None,
+) -> list[dict[str, Any]]:
+    overlays: list[dict[str, Any]] = []
+    for section in sections:
+        # If span indices are available, use them for deterministic ownership
+        if section.start_region_index is not None and section.end_region_index is not None and all_regions is not None:
+            aggregate_bbox = _compute_section_aggregate_bbox_from_span(
+                section,
+                start_index=section.start_region_index,
+                end_index=section.end_region_index,
+                all_regions=all_regions,
+                all_unknown_regions=all_unknown_regions or [],
+                page_index=page.page_index,
+            )
+        else:
+            # Fallback to aggregating from region_ids
+            aggregate_bbox = _compute_section_aggregate_bbox(section, page_regions=page_regions, page_unknowns=page_unknowns, page_index=page.page_index)
+        
+        if aggregate_bbox is None:
+            continue
+        normalized_bbox = normalize_bbox(aggregate_bbox, page_width=page.width or 1.0, page_height=page.height or 1.0)
+        child_count = len(section.subsections)
+        region_count = len(section.region_ids)
+        metadata = f"{section.title} ({region_count} regions, {child_count} groups)"
+        overlays.append(
+            _build_overlay_payload(
+                overlay_id=section.section_id,
+                kind="section",
+                page_index=page.page_index,
+                raw_bbox=aggregate_bbox,
+                normalized_bbox=normalized_bbox,
+                page=page,
+                viewport_width=viewport_width,
+                viewport_height=viewport_height,
+                zoom=zoom,
+                source_pdf_id=source_pdf_id,
+                extraction_index=None,
+                font_size=None,
+                text_preview=metadata,
+                label=section.title,
+                confidence=section.confidence,
+                trace_id=section.trace_ids[0] if section.trace_ids else None,
+                extra_metadata={
+                    "section_id": section.section_id,
+                    "parent_section_id": section.parent_section_id,
+                    "group_index": section.group_index,
+                    "child_count": child_count,
+                    "region_count": region_count,
+                    "direct_region_ids": section.direct_region_ids,
+                    "start_region_index": section.start_region_index,
+                    "end_region_index": section.end_region_index,
+                    "boundary_reason_codes": section.boundary_reason_codes,
+                    "ownership_reason_codes": section.ownership_reason_codes,
+                },
+            )
+        )
+    return overlays
+
+
+def _compute_section_aggregate_bbox(section: Section, *, page_regions: dict[str, Region], page_unknowns: dict[str, UnknownRegion], page_index: int) -> BoundingBox | None:
+    bboxes: list[BoundingBox] = []
+    for region_id in section.region_ids:
+        region = page_regions.get(region_id)
+        if region is not None and region.page_index == page_index:
+            bboxes.append(region.bbox)
+    for unknown_id in section.unknown_region_ids:
+        unknown = page_unknowns.get(unknown_id)
+        if unknown is not None and unknown.page_index == page_index:
+            bboxes.append(unknown.bbox)
+    if not bboxes:
+        return None
+    return BoundingBox(
+        x0=min(bbox.x0 for bbox in bboxes),
+        y0=min(bbox.y0 for bbox in bboxes),
+        x1=max(bbox.x1 for bbox in bboxes),
+        y1=max(bbox.y1 for bbox in bboxes),
+    )
+
+
+def _compute_section_aggregate_bbox_from_span(
+    section: Section,
+    *,
+    start_index: int,
+    end_index: int,
+    all_regions: list[Region],
+    all_unknown_regions: list[UnknownRegion],
+    page_index: int,
+) -> BoundingBox | None:
+    """
+    Compute bounding box for a section using deterministic span indices.
+    
+    Extracts ALL regions in the span [start_index, end_index) regardless of
+    subsection grouping, ensuring continuous ownership and visual correctness.
+    """
+    bboxes: list[BoundingBox] = []
+    
+    # Collect all regions in the span
+    for region in all_regions[start_index:end_index]:
+        if region.page_index == page_index:
+            bboxes.append(region.bbox)
+    
+    # Collect all unknown regions in the span
+    for unknown in all_unknown_regions[start_index:end_index]:
+        if unknown.page_index == page_index:
+            bboxes.append(unknown.bbox)
+    
+    if not bboxes:
+        return None
+    
+    return BoundingBox(
+        x0=min(bbox.x0 for bbox in bboxes),
+        y0=min(bbox.y0 for bbox in bboxes),
+        x1=max(bbox.x1 for bbox in bboxes),
+        y1=max(bbox.y1 for bbox in bboxes),
+    )
+
+
 def _build_overlay_payload(
     *,
     overlay_id: str,
@@ -335,6 +477,7 @@ def _build_overlay_payload(
     label: str | None = None,
     confidence: float | None = None,
     trace_id: str | None = None,
+    extra_metadata: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     raw_to_normalized = {
         "xScale": 1.0 / max(page.width or 1.0, 1.0),
@@ -366,7 +509,7 @@ def _build_overlay_payload(
             "calculation": normalized_to_viewport,
         },
     ]
-    return {
+    payload = {
         "id": overlay_id,
         "kind": kind,
         "pageIndex": page_index,
@@ -391,6 +534,9 @@ def _build_overlay_payload(
         "transformChain": transforms,
         "validationIssues": validation_issues,
     }
+    if extra_metadata is not None:
+        payload["metadata"] = extra_metadata
+    return payload
 
 
 def _geometry_metrics(widths: list[float], heights: list[float], x0s: list[float], y0s: list[float], *, total_region_count: int, page_count: int) -> dict[str, Any]:

@@ -31,6 +31,23 @@ export function Inspector({ overlay }: InspectorProps) {
             <InspectorBadge label="Confidence" value={overlay.confidence != null ? overlay.confidence.toFixed(3) : "-"} />
             <InspectorBadge label="Inferred order" value={overlay.inferredOrder ?? "-"} />
           </div>
+          {overlay.kind === "section" && overlay.metadata ? (
+            <div className="space-y-3 rounded-[1.2rem] border border-[var(--accent-ink)]/30 bg-[var(--accent-ink)]/8 p-4">
+              <div className="text-[11px] uppercase tracking-[0.26em] text-[var(--accent-ink)]/70">Section Metadata</div>
+              <div className="grid grid-cols-2 gap-2 text-xs text-white/80">
+                <InspectorRow label="Parent ID" value={(overlay.metadata?.parent_section_id as string) || "Root"} />
+                <InspectorRow label="Group Index" value={String(overlay.metadata?.group_index ?? "-")} />
+                <InspectorRow label="Children" value={String(overlay.metadata?.child_count ?? "0")} />
+                <InspectorRow label="Regions" value={String(overlay.metadata?.region_count ?? "0")} />
+                {(overlay.metadata?.boundary_reason_codes as string[])?.length > 0 && (
+                  <InspectorRow label="Boundary Codes" value={(overlay.metadata.boundary_reason_codes as string[]).join(", ")} />
+                )}
+                {(overlay.metadata?.ownership_reason_codes as string[])?.length > 0 && (
+                  <InspectorRow label="Ownership Codes" value={(overlay.metadata.ownership_reason_codes as string[]).join(", ")} />
+                )}
+              </div>
+            </div>
+          ) : null}
           <dl className="grid grid-cols-1 gap-3 text-sm text-white/80">
             <InspectorRow label="BBox" value={formatBox(overlay.bbox)} />
             <InspectorRow label="Raw BBox" value={overlay.rawBBox ? formatBox(overlay.rawBBox) : "-"} />

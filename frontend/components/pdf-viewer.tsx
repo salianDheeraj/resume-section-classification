@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 
 import { OverlayLayer } from "@/components/overlay-layer";
-import type { OverlayKind, OverlayItem, VisualizationDocument } from "@/lib/visualization-types";
+import type { OverlayKind, OverlayItem, VisualizationDocument, VisualizationMode } from "@/lib/visualization-types";
 import type { RenderedPage } from "@/hooks/usePdfViewer";
 
 type SectionBand = {
@@ -23,6 +23,7 @@ type PdfViewerProps = {
   selectedOverlayId: string | null;
   onSelectOverlay: (overlay: OverlayItem) => void;
   sectionBands: SectionBand[];
+  visualizationMode: VisualizationMode;
 };
 
 export function PdfViewer({
@@ -34,6 +35,7 @@ export function PdfViewer({
   selectedOverlayId,
   onSelectOverlay,
   sectionBands,
+  visualizationMode,
 }: PdfViewerProps) {
   const pageMap = useMemo(() => new Map(renderedPages.map((page) => [page.pageIndex, page])), [renderedPages]);
 
@@ -119,6 +121,7 @@ export function PdfViewer({
                 opacity={opacity}
                 selectedOverlayId={selectedOverlayId}
                 onSelectOverlay={onSelectOverlay}
+                visualizationMode={visualizationMode}
               />
             </div>
           </section>

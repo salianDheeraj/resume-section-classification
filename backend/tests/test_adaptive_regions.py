@@ -14,8 +14,10 @@ from statistics import median
 
 from backend.core.grouping.adaptive import AdaptiveMetrics, compute_adaptive_metrics
 from backend.core.grouping.regions import form_regions
+from backend.core.headings import detect_headings
 from backend.core.grouping.visualization import build_grouping_visualization, build_orphan_analysis
 from backend.core.reading_graph import build_reading_graph
+from backend.core.sections import reconstruct_sections
 from backend.models import Block, BoundingBox, Document, Line, Page, Span
 
 
@@ -34,9 +36,16 @@ def _make_line(text: str, y0: float, font_name: str = "Helvetica", font_size: fl
     return Line(line_index=0, text=text, bbox=bbox, raw_bbox=bbox, spans=[span])
 
 
-def _make_block(block_index: int, y0: float, text: str, x0: float = 20.0, font_size: float = 11.0) -> Block:
+def _make_block(
+    block_index: int,
+    y0: float,
+    text: str,
+    x0: float = 20.0,
+    font_name: str = "Helvetica",
+    font_size: float = 11.0,
+) -> Block:
     """Create a block at specified position and y-coordinate."""
-    line = _make_line(text, y0, font_size=font_size)
+    line = _make_line(text, y0, font_name=font_name, font_size=font_size)
     bbox = BoundingBox(x0=x0, y0=y0, x1=x0 + 130.0, y1=y0 + 14.0)
     return Block(block_index=block_index, text=text, bbox=bbox, raw_bbox=bbox, lines=[line])
 
@@ -51,6 +60,27 @@ def _make_document(blocks: list[Block], width: float = 600.0, height: float = 80
         blocks=blocks,
     )
     return Document(source_path=Path("test.pdf"), pages=[page])
+
+
+def _make_resume_like_document() -> Document:
+    blocks = [
+        _make_block(0, 20.0, "PERSONAL DETAILS", x0=18.0, font_name="Helvetica-Bold", font_size=14.0),
+        _make_block(1, 56.0, "Jane Doe", x0=18.0, font_size=11.0),
+        _make_block(2, 92.0, "jane@example.com", x0=18.0, font_size=11.0),
+        _make_block(3, 132.0, "CAREER OBJECTIVE", x0=18.0, font_name="Helvetica-Bold", font_size=14.0),
+        _make_block(4, 168.0, "Seeking software role", x0=18.0, font_size=11.0),
+        _make_block(5, 216.0, "Education Qualification", x0=18.0, font_name="Helvetica-Bold", font_size=14.0),
+        _make_block(6, 252.0, "B.E. Computer Science", x0=18.0, font_size=11.0),
+        _make_block(7, 302.0, "TECHNICAL SKILLS", x0=18.0, font_name="Helvetica-Bold", font_size=14.0),
+        _make_block(8, 338.0, "Python, Java, SQL", x0=18.0, font_size=11.0),
+        _make_block(9, 392.0, "PROJECTS", x0=18.0, font_name="Helvetica-Bold", font_size=14.0),
+        _make_block(10, 428.0, "Resume parser", x0=18.0, font_size=11.0),
+        _make_block(11, 482.0, "INTERNSHIPS", x0=18.0, font_name="Helvetica-Bold", font_size=14.0),
+        _make_block(12, 518.0, "Software intern", x0=18.0, font_size=11.0),
+        _make_block(13, 572.0, "ACHIEVEMENTS", x0=18.0, font_name="Helvetica-Bold", font_size=14.0),
+        _make_block(14, 608.0, "Dean list", x0=18.0, font_size=11.0),
+    ]
+    return _make_document(blocks, width=612.0, height=792.0)
 
 
 def test_adaptive_metrics_computation_uses_document_geometry() -> None:
@@ -279,3 +309,31 @@ def test_adaptive_metrics_exported_to_dict_for_debugging() -> None:
     assert "q75_font_size" in metrics_dict
     assert "q25_font_size" in metrics_dict
     assert all(isinstance(v, (int, float)) for v in metrics_dict.values())
+
+
+def test_resume_like_document_forms_multiple_regions_and_sections() -> None:
+    document = _make_resume_like_document()
+
+    ordered = build_reading_graph(document)
+    grouped = form_regions(ordered)
+    detected = detect_headings(grouped)
+    headed = grouped.model_copy(deep=True)
+    headed.candidate_headings = detected.candidate_headings
+    reconstructed = reconstruct_sections(headed)
+
+    region_debug = grouped.metadata.get("regions", {})
+    summary = region_debug.get("summary", {})
+    all_decisions = [decision for page_debug in region_debug.get("pages", []) for cluster in page_debug.get("merge_decisions", []) for decision in ([cluster] if isinstance(cluster, dict) else [])]
+    section_titles = [section.title for section in reconstructed.sections]
+    section_debug = reconstructed.page_debug[0]
+
+    assert len(grouped.regions) >= 7
+    assert summary.get("largest_region_size", 0) < len(document.pages[0].blocks)
+    assert any(decision.get("decision") == "break" for decision in all_decisions)
+    assert section_titles == ["Personal Details", "Career Objective", "Education Qualification", "Skills", "Projects", "Internship", "Achievements"]
+    assert section_debug["section_count"] >= 7
+    assert len(section_debug.get("top_level_sections", [])) >= 7
+    assert section_debug["ownership_validation_issues"] == []
+
+    heading_region_ids = {heading.region_id for heading in detected.candidate_headings if heading.region_id is not None}
+    assert len(heading_region_ids) >= 7

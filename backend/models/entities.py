@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from enum import Enum
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -8,6 +9,21 @@ from uuid import uuid4
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend.core.versioning import PARSER_VERSION
+
+
+class SectionType(str, Enum):
+    """Resume section classification types."""
+    PERSONAL_DETAILS = "personal_details"
+    CAREER_OBJECTIVE = "career_objective"
+    EDUCATION_QUALIFICATION = "education_qualification"
+    TECHNICAL_SKILLS = "technical_skills"
+    PROJECT = "project"
+    INTERNSHIP = "internship"
+    CO_CURRICULAR = "co_curricular"
+    IMAGE = "image"
+    ACHIEVEMENT = "achievement"
+    EXPERIENCE = "experience"  # Fallback for work experience not in above categories
+    UNKNOWN = "unknown"  # Default fallback
 
 
 class BoundingBox(BaseModel):
@@ -116,6 +132,7 @@ class CandidateHeading(BaseModel):
     heading_id: str = Field(default_factory=lambda: f"heading_{uuid4().hex}")
     text: str
     normalized_text: str = ""
+    section_type: SectionType = SectionType.UNKNOWN
     page_index: int
     bbox: BoundingBox
     raw_bbox: BoundingBox | None = None
@@ -132,14 +149,24 @@ class Section(BaseModel):
 
     section_id: str = Field(default_factory=lambda: f"section_{uuid4().hex}")
     title: str
+    section_type: SectionType = SectionType.UNKNOWN
     start_page: int
     end_page: int
     order_index: int = 0
     confidence: float = 0.0
     reason_codes: list[str] = Field(default_factory=list)
     heading_candidate_id: str | None = None
+    parent_section_id: str | None = None
+    group_index: int | None = None
+    start_region_index: int | None = None
+    end_region_index: int | None = None
+    direct_region_ids: list[str] = Field(default_factory=list)
+    direct_unknown_region_ids: list[str] = Field(default_factory=list)
     region_ids: list[str] = Field(default_factory=list)
     unknown_region_ids: list[str] = Field(default_factory=list)
+    subsections: list["Section"] = Field(default_factory=list)
+    boundary_reason_codes: list[str] = Field(default_factory=list)
+    ownership_reason_codes: list[str] = Field(default_factory=list)
     trace_ids: list[str] = Field(default_factory=list)
 
 
@@ -189,3 +216,6 @@ class Document(BaseModel):
     @property
     def page_count(self) -> int:
         return len(self.pages)
+
+
+Section.model_rebuild()

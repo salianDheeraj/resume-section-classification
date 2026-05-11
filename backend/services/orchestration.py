@@ -6,6 +6,7 @@ from typing import Any
 
 from backend.core.extraction.pipeline import PdfExtractionPipeline
 from backend.core.grouping.pipeline import RegionGroupingStage
+from backend.core.grouping.consolidation_stage import SectionLocalGroupingStage
 from backend.core.headings.pipeline import HeadingDetectionStage
 from backend.core.normalization.pipeline import GeometryNormalizationStage
 from backend.core.overlays.pipeline import OverlayGenerationStage
@@ -51,6 +52,7 @@ class ResumeMvpPipelineService:
                 RegionGroupingStage(store=self.store),
                 HeadingDetectionStage(store=self.store),
                 SectionReconstructionStage(store=self.store),
+                SectionLocalGroupingStage(store=self.store),
                 OverlayGenerationStage(store=self.store),
             ],
         )

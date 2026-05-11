@@ -10,22 +10,26 @@ from typing import Any
 from backend.core.headings.base import HeadingDetector
 from backend.core.headings.artifacts import save_headings_artifact
 from backend.core.pipeline import PipelineContext
-from backend.models import Block, CandidateHeading, Document, Page, ParseTrace, Region
+from backend.models import Block, CandidateHeading, Document, Page, ParseTrace, Region, SectionType
 from backend.storage.artifacts import ArtifactStore
 
 LOGGER = logging.getLogger(__name__)
 
+# Maps normalized text to display heading title
 HEADING_ALIASES: dict[str, str] = {
     "summary": "Summary",
     "professional summary": "Summary",
     "profile": "Profile",
     "objective": "Objective",
+    "career objective": "Career Objective",
     "experience": "Experience",
     "work experience": "Experience",
     "professional experience": "Experience",
     "employment history": "Experience",
     "education": "Education",
     "academic background": "Education",
+    "qualification": "Education",
+    "education qualification": "Education Qualification",
     "skills": "Skills",
     "technical skills": "Skills",
     "core competencies": "Skills",
@@ -35,13 +39,83 @@ HEADING_ALIASES: dict[str, str] = {
     "certificates": "Certifications",
     "awards": "Awards",
     "honors": "Awards",
+    "achievements": "Achievements",
     "publications": "Publications",
     "volunteer": "Volunteer",
     "volunteer experience": "Volunteer",
+    "internship": "Internship",
+    "internships": "Internship",
+    "co curricular": "Co-Curricular",
+    "cocurricular": "Co-Curricular",
+    "extracurricular": "Co-Curricular",
+    "activities": "Co-Curricular",
     "leadership": "Leadership",
     "interests": "Interests",
-    "activities": "Activities",
     "languages": "Languages",
+    "personal details": "Personal Details",
+    "contact": "Personal Details",
+    "about me": "Personal Details",
+    "image": "Image",
+    "photo": "Image",
+}
+
+# Maps normalized heading text to specific SectionType enum values
+SECTION_TYPE_MAPPING: dict[str, SectionType] = {
+    # Personal details
+    "personal details": SectionType.PERSONAL_DETAILS,
+    "contact": SectionType.PERSONAL_DETAILS,
+    "about me": SectionType.PERSONAL_DETAILS,
+    "profile": SectionType.PERSONAL_DETAILS,
+    
+    # Career objective
+    "objective": SectionType.CAREER_OBJECTIVE,
+    "career objective": SectionType.CAREER_OBJECTIVE,
+    "summary": SectionType.CAREER_OBJECTIVE,
+    "professional summary": SectionType.CAREER_OBJECTIVE,
+    
+    # Education qualification
+    "education": SectionType.EDUCATION_QUALIFICATION,
+    "academic background": SectionType.EDUCATION_QUALIFICATION,
+    "qualification": SectionType.EDUCATION_QUALIFICATION,
+    "education qualification": SectionType.EDUCATION_QUALIFICATION,
+    
+    # Technical skills
+    "skills": SectionType.TECHNICAL_SKILLS,
+    "technical skills": SectionType.TECHNICAL_SKILLS,
+    "core competencies": SectionType.TECHNICAL_SKILLS,
+    
+    # Projects
+    "projects": SectionType.PROJECT,
+    "selected projects": SectionType.PROJECT,
+    
+    # Internship
+    "internship": SectionType.INTERNSHIP,
+    "internships": SectionType.INTERNSHIP,
+    
+    # Co-curricular
+    "co curricular": SectionType.CO_CURRICULAR,
+    "cocurricular": SectionType.CO_CURRICULAR,
+    "extracurricular": SectionType.CO_CURRICULAR,
+    "activities": SectionType.CO_CURRICULAR,
+    "leadership": SectionType.CO_CURRICULAR,
+    
+    # Image
+    "image": SectionType.IMAGE,
+    "photo": SectionType.IMAGE,
+    
+    # Achievement/Awards
+    "achievements": SectionType.ACHIEVEMENT,
+    "awards": SectionType.ACHIEVEMENT,
+    "honors": SectionType.ACHIEVEMENT,
+    "certifications": SectionType.ACHIEVEMENT,
+    "certificates": SectionType.ACHIEVEMENT,
+    "publications": SectionType.ACHIEVEMENT,
+    
+    # Experience (catch-all for work-related)
+    "experience": SectionType.EXPERIENCE,
+    "work experience": SectionType.EXPERIENCE,
+    "professional experience": SectionType.EXPERIENCE,
+    "employment history": SectionType.EXPERIENCE,
 }
 
 
@@ -131,10 +205,12 @@ def detect_headings(document: Document) -> HeadingDetectionResult:
                 continue
 
             heading_title = HEADING_ALIASES.get(normalized_text, _display_heading_title(text))
+            section_type = classify_section_type(normalized_text)
             region_id = _find_region_id_for_block(block.block_id, region_lookup)
             candidate = CandidateHeading(
                 text=heading_title,
                 normalized_text=normalized_text,
+                section_type=section_type,
                 page_index=page.page_index,
                 bbox=block.bbox.model_copy(deep=True),
                 raw_bbox=block.raw_bbox.model_copy(deep=True) if block.raw_bbox else block.bbox.model_copy(deep=True),
@@ -146,14 +222,23 @@ def detect_headings(document: Document) -> HeadingDetectionResult:
                 trace_ids=[],
             )
             candidate_headings.append(candidate)
+            # Augment debug payload with lexical vs visual signals
+            lexical_match = "LEXICAL_MATCH" in candidate.reason_codes
+            heading_valid = is_strong_section_anchor(candidate, block, page)
+            promotion_reason = "LEXICAL" if lexical_match else ("VISUAL" if heading_valid else "HEURISTIC")
             page_candidates.append(
                 {
                     "text": candidate.text,
                     "normalized_text": candidate.normalized_text,
+                    "section_type": candidate.section_type.value,
                     "block_id": block.block_id,
                     "region_id": candidate.region_id,
                     "score": round(candidate.score, 4),
                     "reason_codes": candidate.reason_codes,
+                    "lexical_match": lexical_match,
+                    "heading_valid": heading_valid,
+                    "visual_confidence": round(candidate.score, 4),
+                    "promotion_reason": promotion_reason,
                 }
             )
 
@@ -182,6 +267,16 @@ def normalize_heading_text(text: str) -> str:
     return lowered.strip()
 
 
+def classify_section_type(normalized_text: str) -> SectionType:
+    """
+    Classify a normalized heading text into a specific SectionType.
+    
+    Returns the mapped SectionType if found in SECTION_TYPE_MAPPING,
+    otherwise returns SectionType.UNKNOWN.
+    """
+    return SECTION_TYPE_MAPPING.get(normalized_text, SectionType.UNKNOWN)
+
+
 def _score_heading_candidate(
     *,
     block: Block,
@@ -192,6 +287,8 @@ def _score_heading_candidate(
 ) -> tuple[float, list[str], bool]:
     normalized_text = normalize_heading_text(block.text or "")
     exact_match = normalized_text in HEADING_ALIASES
+    # Only check inline_label for non-exact-matches
+    inline_label = _is_inline_label(block) if not exact_match else False
     short_line = _is_short_heading(block)
     bold_cue = _has_bold_cue(block)
     relative_font_cue = _relative_font_cue(block, page_median_font)
@@ -200,17 +297,19 @@ def _score_heading_candidate(
     reason_codes: list[str] = []
     score = 0.0
 
-    if exact_match:
-        score = 0.88
+    if exact_match and not inline_label:
+        # Lexical-first: exact lexical matches are authoritative anchors.
+        # Mark lexical match and accept regardless of weak visual cues.
+        score = 0.95
         reason_codes.append("EXACT_MATCH")
+        reason_codes.append("LEXICAL_MATCH")
+        # Still record visual cues as secondary signals
         if bold_cue or relative_font_cue >= 0.5:
-            score += 0.06
             reason_codes.append("FONT_CUE")
         if isolation_cue >= 0.5:
-            score += 0.04
             reason_codes.append("STRUCTURAL_ISOLATION")
         if short_line:
-            score += 0.02
+            reason_codes.append("SHORT_LINE")
         return min(score, 1.0), reason_codes, True
 
     heuristic_score = 0.0
@@ -278,6 +377,23 @@ def _spacing_isolation(page: Page, ordered_blocks: list[Block], block_index: int
     return max(min(above_gap / limit, 1.0), min(below_gap / limit, 1.0))
 
 
+def _is_inline_label(block: Block) -> bool:
+    """
+    Detect short inline labels (e.g., "Languages:", "Frameworks:") which should
+    not be promoted to top-level anchors.
+    """
+    text = (block.text or "").strip()
+    if not text:
+        return False
+    # Trailing colon strongly indicates an inline label (e.g., "Languages:")
+    if text.endswith(":"):
+        words = text[:-1].split()
+        return 1 <= len(words) <= 4 and all(len(w) <= 24 for w in words)
+    # Do not classify single-word headings (e.g., "PROJECTS") as inline labels
+    # unless they contain explicit punctuation like a trailing colon.
+    return False
+
+
 def _is_short_heading(block: Block) -> bool:
     text = (block.text or "").strip()
     return len(block.lines) <= 2 and 1 <= len(text.split()) <= 5 and len(text) <= 48
@@ -285,6 +401,68 @@ def _is_short_heading(block: Block) -> bool:
 
 def _too_long_to_be_heading(text: str) -> bool:
     return len(text.split()) > 6 or len(text) > 64
+
+
+def is_strong_section_anchor(heading: CandidateHeading, block: Block, page: Page) -> bool:
+    """
+    Determine if a heading is strong enough to anchor a root-level section.
+    
+    A strong section anchor must:
+    - Have high confidence (score ≥0.85), OR
+    - Be exact match + (high font ratio OR high isolation)
+    - Be short (≤5 words)
+    - Not be buried mid-page (y0 < 80% page height)
+    
+    Returns True only if multiple conditions align.
+    """
+    if not block or not page or page.height is None or page.height <= 0:
+        return False
+    
+    # Lexical-first: if the candidate is a lexical match for a known
+    # resume heading, promote it as a strong anchor regardless of weak
+    # visual cues. Still avoid promoting inline labels or very long
+    # phrases.
+    if "LEXICAL_MATCH" in heading.reason_codes:
+        text = (block.text or "").strip()
+        word_count = len(text.split())
+        if word_count > 6:
+            return False
+        page_height = float(page.height)
+        if block.bbox.y0 > page_height * 0.9:
+            return False
+        return True
+
+    # High confidence check (visual-first)
+    if heading.score >= 0.85:
+        # Must still be short
+        text = (block.text or "").strip()
+        word_count = len(text.split())
+        if word_count > 5:
+            return False
+        # Must not be buried mid-page
+        page_height = float(page.height)
+        if block.bbox.y0 > page_height * 0.8:
+            return False
+        return True
+
+    # For lower confidence, require EXACT_MATCH + strong supporting signals
+    if "EXACT_MATCH" not in heading.reason_codes:
+        return False
+
+    text = (block.text or "").strip()
+    word_count = len(text.split())
+    if word_count > 5:
+        return False
+
+    page_height = float(page.height)
+    if block.bbox.y0 > page_height * 0.8:
+        return False
+
+    # Check for strong supporting signals in reason codes
+    has_font_signal = "FONT_CUE" in heading.reason_codes
+    has_isolation_signal = "STRUCTURAL_ISOLATION" in heading.reason_codes
+
+    return has_font_signal or has_isolation_signal
 
 
 def _display_heading_title(text: str) -> str:

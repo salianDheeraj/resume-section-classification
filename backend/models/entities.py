@@ -56,6 +56,10 @@ class Span(BaseModel):
     font_size: float | None = None
     flags: int | None = None
     color: str | None = None
+    
+    # Lineage tracking
+    pymupdf_span_index: int | None = None  # Original index in PyMuPDF block
+    created_by_stage: str = "span_extraction"  # Always "span_extraction" for leaves
 
 
 class Line(BaseModel):
@@ -68,6 +72,13 @@ class Line(BaseModel):
     raw_bbox: BoundingBox | None = None
     normalized_bbox: BoundingBox | None = None
     spans: list[Span] = Field(default_factory=list)
+    
+    # Lineage tracking
+    source_span_ids: list[str] = Field(default_factory=list)  # Which spans were assembled into this line
+    pymupdf_line_index: int | None = None  # Original line index in PyMuPDF block
+    created_by_stage: str = "line_assembly"  # "span_assembly" or "line_assembly"
+    merge_reason: str | None = None  # Why spans were stitched (e.g., "sequential on y-range")
+    source_bbox_ranges: list[list[float]] = Field(default_factory=list)  # Original bboxes before assembly
 
 
 class Block(BaseModel):
@@ -81,6 +92,16 @@ class Block(BaseModel):
     normalized_bbox: BoundingBox | None = None
     block_type: str | None = None
     lines: list[Line] = Field(default_factory=list)
+    
+    # Lineage tracking
+    source_line_ids: list[str] = Field(default_factory=list)  # Lines that form this block
+    source_span_ids: list[str] = Field(default_factory=list)  # Flattened for full traceability
+    pymupdf_block_index: int | None = None  # Original block index from PyMuPDF
+    pymupdf_block_size_bytes: int | None = None  # Original JSON size
+    created_by_stage: str = "block_construction"  # "block_construction", "block_merge", or "normalization"
+    parent_block_ids: list[str] = Field(default_factory=list)  # If split from another block
+    merge_operations: list[dict[str, Any]] = Field(default_factory=list)  # History of merges that created this
+    merge_history: list[str] = Field(default_factory=list)  # Human-readable merge description
 
 
 class Page(BaseModel):

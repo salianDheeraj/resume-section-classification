@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import logging
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -18,6 +19,7 @@ from backend.core.extraction.geometry import (
     validate_bbox,
 )
 from backend.core.extraction.rendering import render_page_image, save_page_image
+from backend.core.extraction.tracer import LineageTracer
 from backend.core.normalization.geometry import normalize_document_geometry
 from backend.core.versioning import PARSER_VERSION, parser_fingerprint
 from backend.models import Block, BoundingBox, Document, Line, Page, ParseTrace, Span
@@ -38,12 +40,15 @@ class PdfExtractionPipeline:
     store: ArtifactStore | None = None
     render_page_images_enabled: bool = False
     image_scale: float = 2.0
+    lineage_tracer: LineageTracer | None = None
 
     def extract(self, source_path: Path) -> ExtractionResult:
         resolved_path = source_path.resolve()
         LOGGER.debug("starting pdf extraction path=%s", resolved_path)
         with fitz.open(resolved_path) as pdf:
-            raw_document, extraction_index, traces = _extract_raw_document(pdf, resolved_path)
+            raw_document, extraction_index, traces = _extract_raw_document(
+                pdf, resolved_path, tracer=self.lineage_tracer
+            )
             normalized_document = normalize_document_geometry(raw_document)
             page_images: list[Path] = []
             if self.store is not None and self.render_page_images_enabled:
@@ -72,16 +77,20 @@ def extract_pdf_document(
     store: ArtifactStore | None = None,
     render_page_images_enabled: bool = False,
     image_scale: float = 2.0,
+    lineage_tracer: LineageTracer | None = None,
 ) -> ExtractionResult:
     pipeline = PdfExtractionPipeline(
         store=store,
         render_page_images_enabled=render_page_images_enabled,
         image_scale=image_scale,
+        lineage_tracer=lineage_tracer,
     )
     return pipeline.extract(source_path)
 
 
-def _extract_raw_document(pdf: fitz.Document, source_path: Path) -> tuple[Document, dict[str, Any], list[ParseTrace]]:
+def _extract_raw_document(
+    pdf: fitz.Document, source_path: Path, tracer: LineageTracer | None = None
+) -> tuple[Document, dict[str, Any], list[ParseTrace]]:
     pages: list[Page] = []
     traces: list[ParseTrace] = []
     extraction_pages: list[dict[str, Any]] = []
@@ -90,7 +99,7 @@ def _extract_raw_document(pdf: fitz.Document, source_path: Path) -> tuple[Docume
 
     for page in pdf:
         reject_rotation(page.rotation, page_index=page.number)
-        page_model, page_index_entry, page_trace = _extract_page(page)
+        page_model, page_index_entry, page_trace = _extract_page(page, tracer=tracer)
         pages.append(page_model)
         extraction_pages.append(page_index_entry)
         traces.append(page_trace)
@@ -120,7 +129,7 @@ def _extract_raw_document(pdf: fitz.Document, source_path: Path) -> tuple[Docume
     return document, extraction_index, traces
 
 
-def _extract_page(page: fitz.Page) -> tuple[Page, dict[str, Any], ParseTrace]:
+def _extract_page(page: fitz.Page, tracer: LineageTracer | None = None) -> tuple[Page, dict[str, Any], ParseTrace]:
     page_dict = page.get_text("dict")
     width = float(page.rect.width)
     height = float(page.rect.height)
@@ -135,7 +144,9 @@ def _extract_page(page: fitz.Page) -> tuple[Page, dict[str, Any], ParseTrace]:
     }
 
     for block_index, block_data in enumerate(page_dict.get("blocks", [])):
-        block_model, block_index_entry = _extract_block(block_data, page.number, block_index, width, height)
+        block_model, block_index_entry = _extract_block(
+            block_data, page.number, block_index, width, height, tracer=tracer
+        )
         blocks.append(block_model)
         page_index_entry["blocks"].append(block_index_entry)
 
@@ -172,6 +183,7 @@ def _extract_block(
     block_index: int,
     page_width: float,
     page_height: float,
+    tracer: LineageTracer | None = None,
 ) -> tuple[Block, dict[str, Any]]:
     block_bbox = bbox_from_sequence(block_data["bbox"])
     block_type = block_data.get("type")
@@ -188,7 +200,9 @@ def _extract_block(
 
     if block_type == 0:
         for line_index, line_data in enumerate(block_data.get("lines", [])):
-            line_model, line_index_entry = _extract_line(line_data, page_index, block_index, line_index, page_width, page_height)
+            line_model, line_index_entry = _extract_line(
+                line_data, page_index, block_index, line_index, page_width, page_height, tracer=tracer
+            )
             lines.append(line_model)
             block_index_entry["lines"].append(line_index_entry)
         block_index_entry["line_count"] = len(lines)
@@ -198,6 +212,10 @@ def _extract_block(
     if not block_text and lines:
         block_text = "\n".join(line.text for line in lines if line.text)
 
+    # Construct lineage: collect all source line and span IDs
+    source_line_ids = [line.line_id for line in lines]
+    source_span_ids = [span.span_id for line in lines for span in line.spans]
+
     block_model = Block(
         block_index=block_index,
         text=block_text or "",
@@ -205,7 +223,29 @@ def _extract_block(
         raw_bbox=block_bbox.model_copy(deep=True),
         block_type="text" if block_type == 0 else str(block_type),
         lines=lines,
+        # Lineage fields
+        pymupdf_block_index=block_index,
+        pymupdf_block_size_bytes=_safe_payload_size(block_data),
+        created_by_stage="block_construction",
+        source_line_ids=source_line_ids,
+        source_span_ids=source_span_ids,
     )
+
+    # Record block construction in tracer
+    if tracer is not None:
+        tracer.record_block_construction(
+            block_id=block_model.block_id,
+            pymupdf_block_index=block_index,
+            pymupdf_block_type=block_type or 0,
+            pymupdf_bbox=list(block_data["bbox"]),
+            pymupdf_block_size_bytes=_safe_payload_size(block_data),
+            source_line_ids=source_line_ids,
+            source_span_ids=source_span_ids,
+            bbox=list(block_bbox),
+            text=block_text or "",
+            lines_were_merged=False,
+        )
+
     return block_model, block_index_entry
 
 
@@ -216,6 +256,7 @@ def _extract_line(
     line_index: int,
     page_width: float,
     page_height: float,
+    tracer: LineageTracer | None = None,
 ) -> tuple[Line, dict[str, Any]]:
     spans: list[Span] = []
     line_bbox = bbox_from_sequence(line_data["bbox"])
@@ -228,19 +269,41 @@ def _extract_line(
         "spans": [],
     }
     for span_index, span_data in enumerate(line_data.get("spans", [])):
-        span_model, span_index_entry = _extract_span(span_data, page_index, block_index, line_index, span_index, page_width, page_height)
+        span_model, span_index_entry = _extract_span(
+            span_data, page_index, block_index, line_index, span_index, page_width, page_height, tracer=tracer
+        )
         spans.append(span_model)
         line_index_entry["spans"].append(span_index_entry)
     line_index_entry["span_count"] = len(spans)
     if not line_text:
         line_text = "".join(span.text for span in spans)
+
+    # Construct lineage: collect all source span IDs
+    source_span_ids = [span.span_id for span in spans]
+
     line_model = Line(
         line_index=line_index,
         text=line_text,
         bbox=line_bbox,
         raw_bbox=line_bbox.model_copy(deep=True),
         spans=spans,
+        # Lineage fields
+        pymupdf_line_index=line_index,
+        created_by_stage="line_assembly",
+        source_span_ids=source_span_ids,
     )
+
+    # Record line assembly in tracer
+    if tracer is not None:
+        tracer.record_line_assembly(
+            line_id=line_model.line_id,
+            pymupdf_line_index=line_index,
+            source_span_ids=source_span_ids,
+            bbox=list(line_bbox),
+            text=line_text,
+            spans_were_stitched=False,
+        )
+
     return line_model, line_index_entry
 
 
@@ -252,6 +315,7 @@ def _extract_span(
     span_index: int,
     page_width: float,
     page_height: float,
+    tracer: LineageTracer | None = None,
 ) -> tuple[Span, dict[str, Any]]:
     span_bbox = bbox_from_sequence(span_data["bbox"])
     span_text = span_data.get("text", "")
@@ -264,7 +328,23 @@ def _extract_span(
         font_size=float(span_data["size"]) if span_data.get("size") is not None else None,
         flags=int(span_data["flags"]) if span_data.get("flags") is not None else None,
         color=_format_color(span_data.get("color")),
+        # Lineage fields
+        pymupdf_span_index=span_index,
+        created_by_stage="span_extraction",
     )
+
+    # Record span extraction in tracer
+    if tracer is not None:
+        tracer.record_span_extraction(
+            span_id=span_model.span_id,
+            pymupdf_span_index=span_index,
+            bbox=list(span_bbox),
+            text=span_text,
+            font_name=span_data.get("font"),
+            font_size=float(span_data["size"]) if span_data.get("size") is not None else None,
+            flags=int(span_data["flags"]) if span_data.get("flags") is not None else None,
+        )
+
     span_index_entry = {
         "span_index": span_index,
         "text": span_text,
@@ -292,4 +372,15 @@ def _format_color(value: Any) -> str | None:
         return value
     if isinstance(value, int):
         return f"#{value:06x}"
+    return str(value)
+
+
+def _safe_payload_size(value: Any) -> int:
+    """Return a stable JSON size estimate for PyMuPDF payloads with bytes fields."""
+    return len(json.dumps(value, default=_json_default))
+
+
+def _json_default(value: Any) -> Any:
+    if isinstance(value, bytes):
+        return {"__bytes__": len(value)}
     return str(value)

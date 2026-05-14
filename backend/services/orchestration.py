@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from backend.core.extraction.pipeline import PdfExtractionPipeline
+from backend.core.fragmentation.pipeline import FragmentationStage
 from backend.core.grouping.pipeline import RegionGroupingStage
 from backend.core.grouping.consolidation_stage import SectionLocalGroupingStage
 from backend.core.headings.pipeline import HeadingDetectionStage
@@ -49,6 +50,7 @@ class ResumeMvpPipelineService:
             store=self.store,
             stages=[
                 GeometryNormalizationStage(),
+                FragmentationStage(store=self.store),
                 ReadingGraphStage(store=self.store),
                 RegionGroupingStage(store=self.store),
                 HeadingDetectionStage(store=self.store),

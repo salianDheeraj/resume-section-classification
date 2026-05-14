@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from backend.core.config import get_settings
+from backend.core.fragmentation.pipeline import FragmentationStage
 from backend.core.headings.pipeline import HeadingDetectionStage
 from backend.core.grouping.pipeline import RegionGroupingStage
 from backend.core.normalization.pipeline import GeometryNormalizationStage
@@ -44,7 +45,7 @@ class ReplaySession:
     document_id: str
     storage_root: Path
     stages: dict[str, ReplaySnapshot] = field(default_factory=dict)
-    """Snapshots by stage name: extraction, normalization, ordering, grouping, headings, sections, overlays."""
+    """Snapshots by stage name: extraction, normalization, fragmentation, ordering, grouping, headings, sections, overlays."""
 
     @property
     def storage_layout(self) -> StorageLayout:
@@ -72,6 +73,7 @@ class ReplaySession:
         kind_mapping = {
             "raw": "raw",
             "normalized": "normalized",
+            "fragmentation": "normalized",
             "ordering": "normalized",
             "grouping": "normalized",
             "headings": "normalized",
@@ -118,6 +120,7 @@ class ReplaySession:
 
         stages: dict[str, PipelineStage] = {
             "normalization": GeometryNormalizationStage(),
+            "fragmentation": FragmentationStage(),
             "ordering": ReadingGraphStage(),
             "grouping": RegionGroupingStage(),
             "headings": HeadingDetectionStage(),

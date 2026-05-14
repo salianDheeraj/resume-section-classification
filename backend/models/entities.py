@@ -124,6 +124,10 @@ class ReadingOrderNode(BaseModel):
     region_id: str | None = None
     child_node_ids: list[str] = Field(default_factory=list)
     trace_ids: list[str] = Field(default_factory=list)
+    # Ownership fields (phase 6) -- ownership is primary semantic truth
+    owner: str | None = None
+    ownership_confidence: float | None = None
+    ownership_reason: list[str] = Field(default_factory=list)
 
 
 class CandidateHeading(BaseModel):

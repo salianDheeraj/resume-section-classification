@@ -13,6 +13,7 @@ from statistics import median
 from typing import Any
 
 from backend.models import BoundingBox, Block, Document, Page, Region, Section
+import re
 
 
 class GroupingProfile(str, Enum):
@@ -172,13 +173,9 @@ def _consolidate_projects(
         if should_merge:
             merged = _merge_regions(previous, current)
             consolidated[-1] = merged
-            merge_decisions.append({
-                "previous_id": previous.region_id,
-                "current_id": current.region_id,
-                "merged_id": merged.region_id,
-                "reason": reason,
-            })
+            merge_decisions.append(_build_merge_decision_trace(previous, current, merged, block_lookup, page_lookup, reason=reason, decision="merge", rule="projects"))
         else:
+            merge_decisions.append(_build_merge_decision_trace(previous, current, None, block_lookup, page_lookup, reason=reason, decision="break", rule="projects"))
             consolidated.append(current)
 
     return consolidated
@@ -209,13 +206,9 @@ def _consolidate_skills(
         if should_merge:
             merged = _merge_regions(previous, current)
             consolidated[-1] = merged
-            merge_decisions.append({
-                "previous_id": previous.region_id,
-                "current_id": current.region_id,
-                "merged_id": merged.region_id,
-                "reason": reason,
-            })
+            merge_decisions.append(_build_merge_decision_trace(previous, current, merged, block_lookup, page_lookup, reason=reason, decision="merge", rule="skills"))
         else:
+            merge_decisions.append(_build_merge_decision_trace(previous, current, None, block_lookup, page_lookup, reason=reason, decision="break", rule="skills"))
             consolidated.append(current)
 
     return consolidated
@@ -246,13 +239,9 @@ def _consolidate_achievements(
         if should_merge:
             merged = _merge_regions(previous, current)
             consolidated[-1] = merged
-            merge_decisions.append({
-                "previous_id": previous.region_id,
-                "current_id": current.region_id,
-                "merged_id": merged.region_id,
-                "reason": reason,
-            })
+            merge_decisions.append(_build_merge_decision_trace(previous, current, merged, block_lookup, page_lookup, reason=reason, decision="merge", rule="achievements"))
         else:
+            merge_decisions.append(_build_merge_decision_trace(previous, current, None, block_lookup, page_lookup, reason=reason, decision="break", rule="achievements"))
             consolidated.append(current)
 
     return consolidated
@@ -295,13 +284,9 @@ def _consolidate_default(
         if should_merge:
             merged = _merge_regions(previous, current)
             consolidated[-1] = merged
-            merge_decisions.append({
-                "previous_id": previous.region_id,
-                "current_id": current.region_id,
-                "merged_id": merged.region_id,
-                "reason": reason,
-            })
+            merge_decisions.append(_build_merge_decision_trace(previous, current, merged, block_lookup, page_lookup, reason=reason, decision="merge", rule="default"))
         else:
+            merge_decisions.append(_build_merge_decision_trace(previous, current, None, block_lookup, page_lookup, reason=reason, decision="break", rule="default"))
             consolidated.append(current)
 
     return consolidated
@@ -427,6 +412,55 @@ def _should_merge_default(
     return True, "DEFAULT_CONTINUITY"
 
 
+def _build_merge_decision_trace(
+    previous: Region,
+    current: Region,
+    merged: Region | None,
+    block_lookup: dict[str, Block],
+    page_lookup: dict[int, Page],
+    *,
+    reason: str,
+    decision: str,
+    rule: str,
+) -> dict[str, Any]:
+    previous_block = _first_block(previous, block_lookup)
+    current_block = _first_block(current, block_lookup)
+    page = page_lookup.get(current.page_index) or page_lookup.get(previous.page_index)
+    vertical_gap = max(0.0, current.bbox.y0 - previous.bbox.y1)
+    horizontal_overlap = _horizontal_overlap(previous.bbox, current.bbox)
+    font_continuity = _typography_continuity(previous_block, current_block) if previous_block and current_block else 0.0
+    alignment_continuity = _alignment_continuity(previous, current, page)
+    lexical_continuity = _lexical_continuity(previous_block, current_block) if previous_block and current_block else 0.0
+    spacing_continuity = 0.0
+    if page is not None:
+        spacing_continuity = max(0.0, 1.0 - min(vertical_gap / max((page.height or 1.0) * 0.1, 38.0), 1.0))
+    merge_confidence = round((0.35 * alignment_continuity) + (0.3 * font_continuity) + (0.2 * lexical_continuity) + (0.15 * spacing_continuity), 4)
+
+    return {
+        "previous_region_id": previous.region_id,
+        "current_region_id": current.region_id,
+        "merged_region_id": merged.region_id if merged is not None else None,
+        "source_block_ids": [*previous.block_ids, *current.block_ids],
+        "previous_block_ids": list(previous.block_ids),
+        "current_block_ids": list(current.block_ids),
+        "vertical_gap": round(vertical_gap, 2),
+        "horizontal_overlap": round(horizontal_overlap, 4),
+        "font_continuity": round(font_continuity, 4),
+        "alignment_continuity": round(alignment_continuity, 4),
+        "lexical_continuity": round(lexical_continuity, 4),
+        "spacing_continuity": round(spacing_continuity, 4),
+        "merge_confidence": merge_confidence,
+        "merge_reason": reason,
+        "merge_rule": rule,
+        "decision": decision,
+        "page_index": current.page_index,
+        "previous_bbox": _bbox_to_dict(previous.bbox),
+        "current_bbox": _bbox_to_dict(current.bbox),
+        "previous_text_preview": _region_text_preview(previous, block_lookup),
+        "current_text_preview": _region_text_preview(current, block_lookup),
+    }
+
+
 def _merge_regions(r1: Region, r2: Region) -> Region:
     """Merge two regions into one."""
     merged_bbox = BoundingBox(
@@ -449,6 +483,92 @@ def _merge_regions(r1: Region, r2: Region) -> Region:
         confidence=merged_confidence,
         trace_ids=list(dict.fromkeys((r1.trace_ids or []) + (r2.trace_ids or []))),
     )
+
+
+def _first_block(region: Region, block_lookup: dict[str, Block]) -> Block | None:
+    if not region.block_ids:
+        return None
+    for block_id in region.block_ids:
+        block = block_lookup.get(block_id)
+        if block is not None:
+            return block
+    return None
+
+
+def _bbox_to_dict(bbox: BoundingBox) -> dict[str, float]:
+    return {
+        "x0": round(bbox.x0, 2),
+        "y0": round(bbox.y0, 2),
+        "x1": round(bbox.x1, 2),
+        "y1": round(bbox.y1, 2),
+        "width": round(bbox.width, 2),
+        "height": round(bbox.height, 2),
+    }
+
+
+def _alignment_continuity(previous: Region, current: Region, page: Page | None) -> float:
+    if page is None or page.width is None or page.width <= 0:
+        return 0.0
+    x_shift = abs(current.bbox.x0 - previous.bbox.x0)
+    alignment_limit = max(page.width * 0.15, 20.0)
+    return max(0.0, 1.0 - min(x_shift / alignment_limit, 1.0))
+
+
+def _horizontal_overlap(previous_bbox: BoundingBox, current_bbox: BoundingBox) -> float:
+    left = max(previous_bbox.x0, current_bbox.x0)
+    right = min(previous_bbox.x1, current_bbox.x1)
+    overlap = max(0.0, right - left)
+    width = min(previous_bbox.width, current_bbox.width)
+    return overlap / width if width > 0 else 0.0
+
+
+def _lexical_continuity(previous: Block | None, current: Block | None) -> float:
+    if previous is None or current is None:
+        return 0.0
+    previous_tokens = _normalized_tokens(previous.text or "")
+    current_tokens = _normalized_tokens(current.text or "")
+    if not previous_tokens or not current_tokens:
+        return 0.0
+    overlap = len(previous_tokens & current_tokens)
+    union = len(previous_tokens | current_tokens)
+    return overlap / union if union else 0.0
+
+
+def _typography_continuity(previous: Block, current: Block) -> float:
+    previous_signature = _block_signature(previous)
+    current_signature = _block_signature(current)
+    if not previous_signature and not current_signature:
+        return 0.5
+    if previous_signature == current_signature:
+        return 1.0
+    family_score = 1.0 if previous_signature[0] and previous_signature[0] == current_signature[0] else 0.55
+    size_delta = abs(previous_signature[1] - current_signature[1])
+    size_score = max(0.0, 1.0 - min(size_delta / 5.0, 1.0))
+    return max(0.0, min((family_score * 0.6) + (size_score * 0.4), 1.0))
+
+
+def _block_signature(block: Block) -> tuple[str, float]:
+    spans = [span for line in block.lines for span in line.spans]
+    if not spans:
+        return "", 0.0
+    font_names = [span.font_name for span in spans if span.font_name]
+    font_sizes = [span.font_size for span in spans if span.font_size is not None]
+    font_name = font_names[0] if font_names else ""
+    font_size = float(median(font_sizes)) if font_sizes else 0.0
+    return font_name, font_size
+
+
+def _normalized_tokens(text: str) -> set[str]:
+    return {token for token in re.findall(r"[a-z0-9]+", text.lower()) if token}
+
+
+def _region_text_preview(region: Region, block_lookup: dict[str, Block]) -> str:
+    parts: list[str] = []
+    for block_id in region.block_ids[:3]:
+        block = block_lookup.get(block_id)
+        if block is not None and block.text:
+            parts.append(block.text.strip().replace("\n", " "))
+    return " | ".join(parts)[:180]
 
 
 def _fragmentation_score(region_count: int, avg_blocks_per_region: float) -> float:

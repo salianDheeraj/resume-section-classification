@@ -11,7 +11,6 @@ from backend.core.config import get_settings
 from backend.core.headings.pipeline import HeadingDetectionStage
 from backend.core.grouping.pipeline import RegionGroupingStage
 from backend.core.normalization.pipeline import GeometryNormalizationStage
-from backend.core.overlays.pipeline import OverlayGenerationStage
 from backend.core.pipeline import PipelineContext, PipelineStage
 from backend.core.reading_graph.pipeline import ReadingGraphStage
 from backend.core.sections.pipeline import SectionReconstructionStage
@@ -113,11 +112,16 @@ class ReplaySession:
         Returns:
             Document after stage execution.
         """
+        # Import ownership stage lazily to avoid circular import with overlays
+        from backend.core.ownership.pipeline import OwnershipPropagationStage
+        from backend.core.overlays.pipeline import OverlayGenerationStage
+
         stages: dict[str, PipelineStage] = {
             "normalization": GeometryNormalizationStage(),
             "ordering": ReadingGraphStage(),
             "grouping": RegionGroupingStage(),
             "headings": HeadingDetectionStage(),
+            "ownership": OwnershipPropagationStage(),
             "sections": SectionReconstructionStage(),
             "overlays": OverlayGenerationStage(),
         }

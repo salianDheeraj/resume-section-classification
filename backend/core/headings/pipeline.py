@@ -8,7 +8,7 @@ from statistics import median
 from typing import Any
 
 from backend.core.headings.base import HeadingDetector
-from backend.core.headings.artifacts import save_headings_artifact
+from backend.core.headings.artifacts import save_heading_ingress_artifact, save_headings_artifact, save_root_anchors_artifact
 from backend.core.pipeline import PipelineContext
 from backend.models import Block, CandidateHeading, Document, Page, ParseTrace, Region, SectionType
 from backend.storage.artifacts import ArtifactStore
@@ -131,7 +131,9 @@ class HeadingDetectionStage(HeadingDetector):
     store: ArtifactStore | None = None
 
     async def run(self, document: Document, context: PipelineContext) -> Document:
+        heading_ingress = _build_heading_ingress_trace(document)
         detected = detect_headings(document)
+        root_anchor_trace = _build_root_anchor_trace(document, detected.candidate_headings)
         result = document.model_copy(deep=True)
         result.candidate_headings = detected.candidate_headings
         result.metadata = dict(result.metadata)
@@ -139,8 +141,11 @@ class HeadingDetectionStage(HeadingDetector):
             "created_at": datetime.now(timezone.utc).isoformat(),
             "candidate_count": len(detected.candidate_headings),
             "rejected_candidate_count": len(detected.rejected_candidates),
+            "promoted_root_anchor_count": len(root_anchor_trace.get("promoted_root_anchors", [])),
             "pages": detected.page_debug,
             "rejected_candidates": detected.rejected_candidates,
+            "root_anchor_trace": root_anchor_trace,
+            "ingress_trace": heading_ingress,
         }
         result.traces.append(
             ParseTrace(
@@ -161,7 +166,9 @@ class HeadingDetectionStage(HeadingDetector):
             len(detected.rejected_candidates),
         )
         if self.store is not None:
+            save_heading_ingress_artifact(self.store, result, heading_ingress)
             save_headings_artifact(self.store, result)
+            save_root_anchors_artifact(self.store, result, root_anchor_trace)
         return result
 
 
@@ -258,6 +265,168 @@ def detect_headings(document: Document) -> HeadingDetectionResult:
         rejected_candidates=rejected_candidates,
         page_debug=page_debug,
     )
+
+
+def _build_heading_ingress_trace(document: Document) -> dict[str, Any]:
+    pages: list[dict[str, Any]] = []
+    block_count = 0
+
+    for page in document.pages:
+        page_median_font = _page_median_font_size(page)
+        ordered_blocks = sorted(page.blocks, key=lambda item: (item.bbox.y0, item.bbox.x0, item.block_index))
+        block_entries: list[dict[str, Any]] = []
+        for block_index, block in enumerate(ordered_blocks):
+            block_count += 1
+            text = (block.text or "").strip()
+            normalized_text = normalize_heading_text(text)
+            entry = _describe_heading_ingress_block(
+                block=block,
+                page=page,
+                page_median_font=page_median_font,
+                ordered_blocks=ordered_blocks,
+                block_index=block_index,
+                text=text,
+                normalized_text=normalized_text,
+            )
+            block_entries.append(entry)
+
+        pages.append(
+            {
+                "page_index": page.page_index,
+                "page_height": page.height,
+                "page_width": page.width,
+                "median_font_size": round(page_median_font, 4),
+                "blocks": block_entries,
+            }
+        )
+
+    return {
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "block_count": block_count,
+        "pages": pages,
+    }
+
+
+def _build_root_anchor_trace(document: Document, candidate_headings: list[CandidateHeading]) -> dict[str, Any]:
+    block_lookup = _block_lookup(document)
+    page_lookup = {page.page_index: page for page in document.pages}
+    promoted_root_anchors: list[dict[str, Any]] = []
+    filtered_headings: list[dict[str, Any]] = []
+
+    for heading in candidate_headings:
+        block = block_lookup.get(heading.source_node_id or "")
+        page = page_lookup.get(heading.page_index)
+        promoted = bool(block and page and is_strong_section_anchor(heading, block, page))
+        trace_record = {
+            "heading_id": heading.heading_id,
+            "text": heading.text,
+            "normalized_text": heading.normalized_text,
+            "page_index": heading.page_index,
+            "block_id": heading.source_node_id,
+            "region_id": heading.region_id,
+            "score": heading.score,
+            "reason_codes": list(heading.reason_codes),
+            "promoted": promoted,
+        }
+        if promoted:
+            promoted_root_anchors.append(trace_record)
+        else:
+            filtered_headings.append(trace_record)
+
+    return {
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "promoted_root_anchors": promoted_root_anchors,
+        "filtered_headings": filtered_headings,
+    }
+
+
+def _describe_heading_ingress_block(
+    *,
+    block: Block,
+    page: Page,
+    page_median_font: float,
+    ordered_blocks: list[Block],
+    block_index: int,
+    text: str,
+    normalized_text: str,
+) -> dict[str, Any]:
+    token_count = len(text.split()) if text else 0
+    uppercase_letters = sum(1 for char in text if char.isalpha() and char.isupper())
+    alphabetic_letters = sum(1 for char in text if char.isalpha())
+    uppercase_ratio = round((uppercase_letters / alphabetic_letters), 4) if alphabetic_letters else 0.0
+    sizes = [span.font_size for line in block.lines for span in line.spans if span.font_size is not None]
+    block_median_font = float(median(sizes)) if sizes else 0.0
+    font_delta = round(block_median_font - page_median_font, 4)
+    alias_hits = [alias for alias in HEADING_ALIASES if alias in normalized_text]
+    too_long = _too_long_to_be_heading(text)
+    exact_match = normalized_text in HEADING_ALIASES
+    inline_label = _is_inline_label(block) if not exact_match else False
+    short_line = _is_short_heading(block)
+    bold_cue = _has_bold_cue(block)
+    relative_font_cue = _relative_font_cue(block, page_median_font)
+    isolation_cue = _spacing_isolation(page, ordered_blocks, block_index)
+    alignment_features = {
+        "left_ratio": round((block.bbox.x0 / page.width), 4) if page.width else 0.0,
+        "width_ratio": round((block.bbox.width / page.width), 4) if page.width else 0.0,
+        "top_ratio": round((block.bbox.y0 / page.height), 4) if page.height else 0.0,
+    }
+
+    if not normalized_text:
+        path = "skipped_empty"
+        skip_reason = "EMPTY_TEXT"
+        evaluated = False
+        score = 0.0
+        reason_codes: list[str] = []
+    elif too_long:
+        path = "skipped_too_long"
+        skip_reason = "TOO_LONG"
+        evaluated = False
+        score = 0.0
+        reason_codes = []
+    else:
+        score, reason_codes, accepted = _score_heading_candidate(
+            block=block,
+            page=page,
+            page_median_font=page_median_font,
+            ordered_blocks=ordered_blocks,
+            block_index=block_index,
+        )
+        evaluated = True
+        if accepted:
+            path = "accepted_exact" if "EXACT_MATCH" in reason_codes else "accepted_heuristic"
+            skip_reason = None
+        else:
+            path = "rejected_below_threshold"
+            skip_reason = "LOW_HEADING_SCORE"
+
+    return {
+        "block_id": block.block_id,
+        "page_index": page.page_index,
+        "block_index": block.block_index,
+        "order_index": block_index,
+        "evaluated_for_heading_candidacy": evaluated,
+        "skip_reason": skip_reason,
+        "final_detector_path": path,
+        "normalized_text": normalized_text,
+        "text_preview": text[:160],
+        "token_count": token_count,
+        "uppercase_ratio": uppercase_ratio,
+        "page_median_font_size": round(page_median_font, 4),
+        "block_median_font_size": round(block_median_font, 4),
+        "font_delta": font_delta,
+        "line_count": len(block.lines),
+        "span_count": sum(len(line.spans) for line in block.lines),
+        "alias_hits": alias_hits,
+        "exact_match": exact_match,
+        "inline_label": inline_label,
+        "short_line": short_line,
+        "bold_cue": bold_cue,
+        "relative_font_cue": round(relative_font_cue, 4),
+        "isolation_cue": round(isolation_cue, 4),
+        "alignment_features": alignment_features,
+        "score": round(score, 4),
+        "reason_codes": reason_codes,
+    }
 
 
 def normalize_heading_text(text: str) -> str:

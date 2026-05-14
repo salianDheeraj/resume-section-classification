@@ -31,3 +31,8 @@ artifacts-test/
 
 # Local environment files
 .env
+
+# Extracted data
+Resumes PDF/
+Resumes PDF Dataset/
+resume-pdf-datasets.zip

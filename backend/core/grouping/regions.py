@@ -11,7 +11,7 @@ from backend.core.extraction.geometry import bbox_union, normalize_bbox
 from backend.core.grouping.adaptive import AdaptiveMetrics, compute_adaptive_metrics
 from backend.core.grouping.artifacts import save_regions_artifact
 from backend.core.reading_graph.ordering import build_reading_graph
-from backend.models import Block, Document, Page, ParseTrace, Region, UnknownRegion
+from backend.models import Block, BoundingBox, Document, Page, ParseTrace, Region, UnknownRegion
 from backend.storage.artifacts import ArtifactStore
 
 LOGGER = logging.getLogger(__name__)
@@ -136,14 +136,27 @@ def _cluster_blocks(document: Document, block_lookup: dict[str, Block], metrics:
                 "page_index": page.page_index,
                 "previous_block_id": previous.block_id,
                 "current_block_id": current_block.block_id,
+                "source_block_ids": [previous.block_id, current_block.block_id],
+                "source_text_previews": [_block_preview(previous), _block_preview(current_block)],
                 "vertical_gap": round(vertical_gap, 2),
                 "gap_threshold": round(adaptive_break_gap, 2),
                 "continuity_score": round(score, 4),
+                "merge_confidence": round(score, 4),
                 "merge_threshold": 0.56,
                 "decision": decision,
                 "reason_codes": list(dict.fromkeys(reasons)),
             }
             decision_debug.update(details)
+            decision_debug.update(
+                {
+                    "horizontal_overlap": round(_horizontal_overlap(previous.bbox, current_block.bbox), 4),
+                    "lexical_continuity": round(_lexical_continuity(previous, current_block), 4),
+                    "font_continuity": round(_typography_continuity(previous, current_block), 4),
+                    "alignment_continuity": round(details.get("alignment_score", 0.0), 4),
+                    "spacing_continuity": round(details.get("spacing_score", 0.0), 4),
+                    "merge_reason": "REGION_CLUSTER_CONTINUITY" if decision == "merge" else "REGION_CLUSTER_BREAK",
+                }
+            )
             current.merge_decisions.append(decision_debug)
             if decision == "merge":
                 current.blocks.append(current_block)
@@ -252,6 +265,9 @@ def _continuity_score(previous: Block, current: Block, page, metrics: AdaptiveMe
         "width_threshold": round(width_limit, 2),
         "typography_score": round(typography_score, 3),
         "page_width": round(page_width, 2),
+        "spacing_score": round(spacing_score, 3),
+        "alignment_score": round(alignment_score, 3),
+        "width_score": round(width_score, 3),
     }
     return max(0.0, min(score, 1.0)), reasons, details
 
@@ -278,6 +294,35 @@ def _block_signature(block: Block) -> tuple[str, float]:
     font_name = font_names[0] if font_names else ""
     font_size = float(median(font_sizes)) if font_sizes else 0.0
     return font_name, font_size
+
+
+def _block_preview(block: Block) -> str:
+    text = (block.text or "").strip().replace("\n", " ")
+    return text[:120]
+
+
+def _lexical_continuity(previous: Block, current: Block) -> float:
+    previous_tokens = _normalized_tokens(previous.text or "")
+    current_tokens = _normalized_tokens(current.text or "")
+    if not previous_tokens or not current_tokens:
+        return 0.0
+    overlap = len(previous_tokens & current_tokens)
+    union = len(previous_tokens | current_tokens)
+    return overlap / union if union else 0.0
+
+
+def _normalized_tokens(text: str) -> set[str]:
+    import re
+
+    return {token for token in re.findall(r"[a-z0-9]+", text.lower()) if token}
+
+
+def _horizontal_overlap(previous_bbox: BoundingBox, current_bbox: BoundingBox) -> float:
+    left = max(previous_bbox.x0, current_bbox.x0)
+    right = min(previous_bbox.x1, current_bbox.x1)
+    overlap = max(0.0, right - left)
+    width = min(previous_bbox.width, current_bbox.width)
+    return overlap / width if width > 0 else 0.0
 
 
 def _singleton_confidence(block: Block) -> float:

@@ -95,14 +95,14 @@ export function OverlayLayer({
             <rect
               x={box.x0}
               y={Math.max(0, box.y0 - 20)}
-              width={Math.max(80, style.label.length * 8 + 20)}
+              width={Math.max(80, (overlay.label ?? style.label).length * 8 + 20)}
               height={18}
               fill={style.stroke}
               opacity={0.95}
               rx={6}
             />
             <text x={box.x0 + 10} y={Math.max(14, box.y0 - 4)} fill="#fff" fontSize="11" fontWeight="700">
-              {style.label}
+              {overlay.label ?? style.label}
             </text>
           </g>
         );

@@ -8,6 +8,7 @@ from backend.core.extraction.pipeline import PdfExtractionPipeline
 from backend.core.grouping.pipeline import RegionGroupingStage
 from backend.core.grouping.consolidation_stage import SectionLocalGroupingStage
 from backend.core.headings.pipeline import HeadingDetectionStage
+from backend.core.ownership.pipeline import OwnershipPropagationStage
 from backend.core.normalization.pipeline import GeometryNormalizationStage
 from backend.core.overlays.pipeline import OverlayGenerationStage
 from backend.core.pipeline import PipelineContext
@@ -51,6 +52,7 @@ class ResumeMvpPipelineService:
                 ReadingGraphStage(store=self.store),
                 RegionGroupingStage(store=self.store),
                 HeadingDetectionStage(store=self.store),
+                OwnershipPropagationStage(store=self.store),
                 SectionReconstructionStage(store=self.store),
                 SectionLocalGroupingStage(store=self.store),
                 OverlayGenerationStage(store=self.store),

@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from backend.core.grouping.consolidation import consolidate_section_regions, FragmentationMetrics
+from backend.core.grouping.artifacts import save_section_local_grouping_artifact
 from backend.core.pipeline import PipelineContext
 from backend.models import Document, ParseTrace, Region
 from backend.storage.artifacts import ArtifactStore
@@ -44,6 +45,7 @@ class SectionLocalGroupingStage:
             "total_regions_before": result["total_regions_before"],
             "total_regions_after": len(consolidated.regions),
             "fragmentation_improvements": result["fragmentation_improvements"],
+            "merge_decisions": [metric.get("merge_decisions", []) for metric in result["section_metrics"]],
         }
         
         consolidated.traces.append(
@@ -67,6 +69,9 @@ class SectionLocalGroupingStage:
             result["total_regions_before"],
             len(consolidated.regions),
         )
+
+        if self.store is not None:
+            save_section_local_grouping_artifact(self.store, consolidated)
         
         return consolidated
 
@@ -137,6 +142,7 @@ def consolidate_sections(document: Document) -> dict[str, Any]:
                 "fragmentation_score": round(metrics.fragmentation_score, 3),
                 "consolidation_reason_codes": metrics.consolidation_reason_codes,
                 "merge_decisions_count": len(metrics.merge_decisions),
+                "merge_decisions": metrics.merge_decisions,
             }
         )
     

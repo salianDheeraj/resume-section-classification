@@ -115,6 +115,8 @@ def build_geometry_debug_payload(bundle: DocumentBundle, *, zoom: float = 1.0, c
                 page_unknowns={unknown.unknown_region_id: unknown for unknown in grouped_document.unknown_regions},
                 all_regions=grouped_document.regions,
                 all_unknown_regions=grouped_document.unknown_regions,
+                block_lookup=block_lookup,
+                ownership_assignments=grouped_document.metadata.get("ownership", {}).get("assignments", []),
             )
         )
 
@@ -270,6 +272,11 @@ def _build_reading_order_overlays(nodes: list[ReadingOrderNode], *, page: Page, 
                 inferred_order=node.order_index,
                 region_id=node.region_id,
                 trace_id=node.trace_ids[0] if node.trace_ids else None,
+                extra_metadata={
+                    "owner": getattr(node, "owner", None),
+                    "ownership_confidence": getattr(node, "ownership_confidence", None),
+                    "ownership_reason": getattr(node, "ownership_reason", None),
+                },
             )
         )
     return overlays
@@ -341,6 +348,8 @@ def _build_section_overlays(
     page_unknowns: dict[str, UnknownRegion],
     all_regions: list[Region] | None = None,
     all_unknown_regions: list[UnknownRegion] | None = None,
+    block_lookup: dict[str, Block] | None = None,
+    ownership_assignments: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     overlays: list[dict[str, Any]] = []
     for section in sections:
@@ -357,7 +366,34 @@ def _build_section_overlays(
         else:
             # Fallback to aggregating from region_ids
             aggregate_bbox = _compute_section_aggregate_bbox(section, page_regions=page_regions, page_unknowns=page_unknowns, page_index=page.page_index)
-        
+
+        # If still none, try to compute bbox from ownership assignments (owned reading-order nodes -> blocks)
+        if aggregate_bbox is None and ownership_assignments and block_lookup:
+            # collect block bboxes for nodes assigned to this section title on this page
+            bboxes: list[BoundingBox] = []
+            for assign in ownership_assignments:
+                if assign.get("owner") != section.title:
+                    continue
+                block_id = assign.get("block_id")
+                if not block_id:
+                    continue
+                block = block_lookup.get(block_id)
+                if not block:
+                    continue
+                # only include blocks assigned to this page (assignment contains page_index)
+                if assign.get("page_index") is not None and assign.get("page_index") != page.page_index:
+                    continue
+                raw_bbox_block = block.raw_bbox or block.bbox
+                bboxes.append(raw_bbox_block)
+
+            if bboxes:
+                aggregate_bbox = BoundingBox(
+                    x0=min(b.x0 for b in bboxes),
+                    y0=min(b.y0 for b in bboxes),
+                    x1=max(b.x1 for b in bboxes),
+                    y1=max(b.y1 for b in bboxes),
+                )
+
         if aggregate_bbox is None:
             continue
         normalized_bbox = normalize_bbox(aggregate_bbox, page_width=page.width or 1.0, page_height=page.height or 1.0)

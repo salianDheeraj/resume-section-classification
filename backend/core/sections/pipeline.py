@@ -10,7 +10,7 @@ from backend.core.headings.pipeline import is_strong_section_anchor
 from backend.core.pipeline import PipelineContext
 from backend.core.sections.base import SectionBuilder
 from backend.core.sections.artifacts import save_sections_artifact
-from backend.models import BoundingBox, Block, CandidateHeading, Document, ParseTrace, Region, Section, UnknownRegion
+from backend.models import BoundingBox, Block, CandidateHeading, Document, ParseTrace, Region, Section, UnknownRegion, SectionType
 from backend.storage.artifacts import ArtifactStore
 
 LOGGER = logging.getLogger(__name__)
@@ -72,7 +72,125 @@ class SectionReconstructionStage(SectionBuilder):
 
 def reconstruct_sections(document: Document) -> SectionReconstructionResult:
     block_order = _block_order(document)
-    segments = _ordered_segments(document, block_order)
+    segments: list[SectionSegment] = []
+    # Prefer ownership-driven reconstruction when ownership assignments are available
+    ownership_assignments = document.metadata.get("ownership", {}).get("assignments") if document.metadata else None
+    if ownership_assignments:
+        # map heading titles to candidate headings for section type assignment
+        heading_map = {h.text: h for h in document.candidate_headings}
+        # lookup reading-order nodes so we can collect region memberships for ownership spans
+        node_lookup = {n.node_id: n for n in document.reading_order_nodes}
+        block_to_node = {n.block_id: n for n in document.reading_order_nodes}
+        block_to_region_id = _block_to_region_id(document)
+        # Build sections by scanning ownership assignments in order_index
+        sections: list[Section] = []
+        current_owner: str | None = None
+        current_group: list[dict[str, Any]] = []
+        for assign in sorted(ownership_assignments, key=lambda a: a.get("order_index", 0)):
+            owner = assign.get("owner")
+            if owner != current_owner:
+                # flush previous
+                if current_group and current_owner is not None:
+                    pages = [g.get("page_index") for g in current_group if g.get("page_index") is not None]
+                    start_page = min(pages) if pages else 0
+                    end_page = max(pages) if pages else 0
+                    confidence = float(max((g.get("confidence") or 0.0) for g in current_group)) if current_group else 0.0
+                    # determine section_type from heading_map when available
+                    sec_type = SectionType.UNKNOWN
+                    if current_owner in heading_map:
+                        sec_type = heading_map[current_owner].section_type
+
+                    # collect region ids from assigned reading-order nodes (try node_id then block_id)
+                    region_ids = []
+                    for g in current_group:
+                        node_id = g.get("node_id")
+                        node = node_lookup.get(node_id) if node_id else None
+                        if node is None:
+                            block_id = g.get("block_id")
+                            node = block_to_node.get(block_id) if block_id else None
+                        region_id = getattr(node, "region_id", None) if node is not None else None
+                        if region_id is None:
+                            block_id = g.get("block_id")
+                            region_id = block_to_region_id.get(block_id) if block_id else None
+                        if region_id:
+                            region_ids.append(region_id)
+                    region_ids = list(dict.fromkeys(region_ids))
+
+                    section = Section(
+                        title=current_owner,
+                        section_type=sec_type,
+                        start_page=start_page,
+                        end_page=end_page,
+                        confidence=confidence,
+                        reason_codes=["OWNERSHIP_SPAN"],
+                        direct_region_ids=region_ids,
+                        direct_unknown_region_ids=[],
+                        region_ids=region_ids,
+                        unknown_region_ids=[],
+                        subsections=[],
+                        boundary_reason_codes=["OWNERSHIP_BOUNDARY"],
+                        ownership_reason_codes=["OWNERSHIP_SPAN"],
+                    )
+                    sections.append(section)
+                current_owner = owner
+                current_group = []
+            current_group.append(assign)
+
+        # flush last
+        if current_group and current_owner is not None:
+            pages = [g.get("page_index") for g in current_group if g.get("page_index") is not None]
+            start_page = min(pages) if pages else 0
+            end_page = max(pages) if pages else 0
+            confidence = float(max((g.get("confidence") or 0.0) for g in current_group)) if current_group else 0.0
+            # determine section_type from heading_map when available
+            sec_type = SectionType.UNKNOWN
+            if current_owner in heading_map:
+                sec_type = heading_map[current_owner].section_type
+
+            # collect region ids from assigned reading-order nodes for final flush
+            region_ids = []
+            for g in current_group:
+                node_id = g.get("node_id")
+                node = node_lookup.get(node_id) if node_id else None
+                if node is None:
+                    block_id = g.get("block_id")
+                    node = block_to_node.get(block_id) if block_id else None
+                region_id = getattr(node, "region_id", None) if node is not None else None
+                if region_id is None:
+                    block_id = g.get("block_id")
+                    region_id = block_to_region_id.get(block_id) if block_id else None
+                if region_id:
+                    region_ids.append(region_id)
+            region_ids = list(dict.fromkeys(region_ids))
+
+            section = Section(
+                title=current_owner,
+                section_type=sec_type,
+                start_page=start_page,
+                end_page=end_page,
+                confidence=confidence,
+                reason_codes=["OWNERSHIP_SPAN"],
+                direct_region_ids=region_ids,
+                direct_unknown_region_ids=[],
+                region_ids=region_ids,
+                unknown_region_ids=[],
+                subsections=[],
+                boundary_reason_codes=["OWNERSHIP_BOUNDARY"],
+                ownership_reason_codes=["OWNERSHIP_SPAN"],
+            )
+            sections.append(section)
+
+    else:
+        segments = _ordered_segments(document, block_order)
+
+    # if ownership-handled path produced sections, return early
+    if ownership_assignments and sections:
+        page_lookup = {page.page_index: page for page in document.pages}
+        return SectionReconstructionResult(sections=sections, page_debug=[{"section_count": len(sections), "strategy": "ownership-driven", "child_section_count": 0}], unclassified_reason_codes=[])
+
+    if ownership_assignments and not sections:
+        segments = _ordered_segments(document, block_order)
+    
     page_lookup = {page.page_index: page for page in document.pages}
     heading_by_region_id = {heading.region_id: heading for heading in document.candidate_headings if heading.region_id is not None}
     if not segments:

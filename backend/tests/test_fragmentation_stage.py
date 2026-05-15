@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from backend.core.extraction.pipeline import PdfExtractionPipeline
+from backend.core.fragmentation.boundary_detection import extract_line_features
 from backend.core.fragmentation.pipeline import FragmentationStage
 from backend.core.normalization.pipeline import GeometryNormalizationStage
 from backend.storage import ArtifactStore, StorageLayout
@@ -53,3 +54,41 @@ def test_fragmentation_splits_real_resume_transport_blocks(tmp_path: Path, pdf_n
         assert split.get("source_block_id")
         assert split.get("events")
         assert all(event.startswith("BOUNDARY_") for event in split.get("events", []))
+
+
+def test_real_resume_internships_heading_is_recognized(tmp_path: Path) -> None:
+    repo_root = Path(__file__).resolve().parents[2]
+    pdf_path = repo_root / "real-resume.pdf"
+    assert pdf_path.exists(), f"Expected real-resume.pdf at {pdf_path}"
+
+    extracted = PdfExtractionPipeline(store=None, render_page_images_enabled=False).extract(pdf_path)
+    normalized = asyncio.run(GeometryNormalizationStage().run(extracted.raw_document, None))
+    fragmented = asyncio.run(FragmentationStage(store=None).run(normalized, None))
+
+    block = next(block for page in fragmented.pages for block in page.blocks if "INTERNSHIPS" in (block.text or ""))
+    page = next(page for page in fragmented.pages if block in page.blocks)
+
+    assert len(block.lines) == 1
+    heading_features = extract_line_features(block.lines[0], page_width=page.width or 1.0)
+
+    assert heading_features.heading_alias_match
+    assert block.text.strip() == "INTERNSHIPS"
+
+
+def test_real_resume_projects_heading_is_not_contact_suppressed(tmp_path: Path) -> None:
+    repo_root = Path(__file__).resolve().parents[2]
+    pdf_path = repo_root / "real-resume.pdf"
+    assert pdf_path.exists(), f"Expected real-resume.pdf at {pdf_path}"
+
+    extracted = PdfExtractionPipeline(store=None, render_page_images_enabled=False).extract(pdf_path)
+    normalized = asyncio.run(GeometryNormalizationStage().run(extracted.raw_document, None))
+    fragmented = asyncio.run(FragmentationStage(store=None).run(normalized, None))
+
+    block = next(block for page in fragmented.pages for block in page.blocks if "PROJECTS" in (block.text or ""))
+    page = next(page for page in fragmented.pages if block in page.blocks)
+
+    assert len(block.lines) == 1
+    heading_features = extract_line_features(block.lines[0], page_width=page.width or 1.0)
+
+    assert heading_features.heading_alias_match
+    assert block.text.strip() == "PROJECTS"

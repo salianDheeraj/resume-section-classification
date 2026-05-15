@@ -17,6 +17,7 @@ from .models import (
     FragmentationStageReport,
     GeometryContinuityMetrics,
     SplitDecision,
+    SuppressedSplitOpportunity,
     TransportBlockFragmentationTrace,
 )
 
@@ -53,6 +54,10 @@ def fragment_document(document: Document) -> tuple[Document, FragmentationStageR
     source_block_count = 0
     fragment_count = 0
     split_count = 0
+    suppressed_split_count = 0
+    oversized_fragment_count = 0
+    orphan_fragment_count = 0
+    total_line_count = 0
 
     for page in result.pages:
         source_blocks = list(page.blocks)
@@ -60,18 +65,28 @@ def fragment_document(document: Document) -> tuple[Document, FragmentationStageR
 
         fragmented_blocks: list[Block] = []
         page_split_debug: list[dict[str, object]] = []
+        page_suppressed_debug: list[dict[str, object]] = []
+        page_fragment_debug: list[dict[str, object]] = []
 
         for source_block in source_blocks:
-            block_fragments, block_trace = _fragment_transport_block(page_index=page.page_index, source_block=source_block, page_width=page.width or 1.0)
+            block_fragments, block_trace, suppressed_opportunities = _fragment_transport_block(page_index=page.page_index, source_block=source_block, page_width=page.width or 1.0)
             traces.append(block_trace)
             fragment_count += len(block_fragments)
             split_count += len(block_trace.split_decisions)
+            suppressed_split_count += len(suppressed_opportunities)
             page_split_debug.extend(_split_decision_debug_rows(block_trace))
+            page_suppressed_debug.extend(_suppressed_split_debug_rows(suppressed_opportunities))
             fragmented_blocks.extend(_fragment_to_blocks(source_block=source_block, fragments=block_fragments))
 
         fragmented_blocks.sort(key=lambda block: (block.bbox.y0, block.bbox.x0, block.block_index))
         for block_index, block in enumerate(fragmented_blocks):
             block.block_index = block_index
+            total_line_count += len(block.lines)
+            if _is_oversized_fragment(block):
+                oversized_fragment_count += 1
+            if not block.source_line_ids or not block.source_span_ids:
+                orphan_fragment_count += 1
+            page_fragment_debug.append(_fragment_debug_row(block))
 
         page.blocks = fragmented_blocks
         page.metadata = dict(page.metadata)
@@ -79,7 +94,13 @@ def fragment_document(document: Document) -> tuple[Document, FragmentationStageR
             "source_block_count": len(source_blocks),
             "fragment_count": len(fragmented_blocks),
             "split_count": len(page_split_debug),
+            "suppressed_split_count": len(page_suppressed_debug),
+            "oversized_fragment_count": sum(1 for block in fragmented_blocks if _is_oversized_fragment(block)),
+            "orphan_fragment_count": sum(1 for block in fragmented_blocks if not block.source_line_ids or not block.source_span_ids),
+            "average_lines_per_fragment": round((sum(len(block.lines) for block in fragmented_blocks) / max(len(fragmented_blocks), 1)), 4),
             "splits": page_split_debug,
+            "suppressed_splits": page_suppressed_debug,
+            "fragments": page_fragment_debug,
         }
 
     report = FragmentationStageReport(
@@ -88,6 +109,10 @@ def fragment_document(document: Document) -> tuple[Document, FragmentationStageR
         source_block_count=source_block_count,
         fragment_count=fragment_count,
         split_count=split_count,
+        average_lines_per_fragment=round(total_line_count / max(fragment_count, 1), 4),
+        oversized_fragment_count=oversized_fragment_count,
+        orphan_fragment_count=orphan_fragment_count,
+        suppressed_split_count=suppressed_split_count,
         traces=traces,
     )
 
@@ -97,6 +122,10 @@ def fragment_document(document: Document) -> tuple[Document, FragmentationStageR
         "source_block_count": source_block_count,
         "fragment_count": fragment_count,
         "split_count": split_count,
+        "suppressed_split_count": suppressed_split_count,
+        "average_lines_per_fragment": report.average_lines_per_fragment,
+        "oversized_fragment_count": oversized_fragment_count,
+        "orphan_fragment_count": orphan_fragment_count,
         "stage": "fragmentation",
     }
     result.traces.append(
@@ -109,13 +138,14 @@ def fragment_document(document: Document) -> tuple[Document, FragmentationStageR
                 "source_block_count": source_block_count,
                 "fragment_count": fragment_count,
                 "split_count": split_count,
+                "suppressed_split_count": suppressed_split_count,
             },
         )
     )
     return result, report
 
 
-def _fragment_transport_block(*, page_index: int, source_block: Block, page_width: float) -> tuple[list[Fragment], TransportBlockFragmentationTrace]:
+def _fragment_transport_block(*, page_index: int, source_block: Block, page_width: float) -> tuple[list[Fragment], TransportBlockFragmentationTrace, list[SuppressedSplitOpportunity]]:
     lines = list(source_block.lines)
     if not lines:
         fragment = _build_fragment(
@@ -138,12 +168,13 @@ def _fragment_transport_block(*, page_index: int, source_block: Block, page_widt
             boundary_events=[],
             geometry_metrics=metrics,
         )
-        return [fragment], trace
+        return [fragment], trace, []
 
     profile = build_block_profile(lines, page_width=page_width)
     current_lines: list[Line] = [lines[0]]
     fragments: list[Fragment] = []
     split_decisions: list[SplitDecision] = []
+    suppressed_opportunities: list[SuppressedSplitOpportunity] = []
     split_boundary_events: list[BoundaryEvent] = []
     all_boundary_events: list[BoundaryEvent] = []
 
@@ -173,6 +204,17 @@ def _fragment_transport_block(*, page_index: int, source_block: Block, page_widt
             split_boundary_events = list(result.events)
             current_lines = [current_line]
             continue
+
+        if result.suppressed_reasons:
+            suppressed_opportunities.append(
+                SuppressedSplitOpportunity(
+                    split_after_line=prev_line.line_index,
+                    source_block_id=source_block.block_id,
+                    source_pymupdf_block_id=_source_pymupdf_block_id(page_index, source_block),
+                    events=result.events,
+                    suppression_reason=";".join(result.suppressed_reasons),
+                )
+            )
 
         current_lines.append(current_line)
 
@@ -209,7 +251,7 @@ def _fragment_transport_block(*, page_index: int, source_block: Block, page_widt
         boundary_events=all_boundary_events,
         geometry_metrics=metrics,
     )
-    return fragments, trace
+    return fragments, trace, suppressed_opportunities
 
 
 def _build_fragment(*, page_index: int, source_block: Block, lines: list[Line], events: list[BoundaryEvent], split_reason: str) -> Fragment:
@@ -300,3 +342,36 @@ def _split_decision_debug_rows(trace: TransportBlockFragmentationTrace) -> list[
             }
         )
     return rows
+
+
+def _suppressed_split_debug_rows(opportunities: list[SuppressedSplitOpportunity]) -> list[dict[str, object]]:
+    rows: list[dict[str, object]] = []
+    for opportunity in opportunities:
+        rows.append(
+            {
+                "split_after_line": opportunity.split_after_line,
+                "events": [event.event_type.value for event in opportunity.events],
+                "source_block_id": opportunity.source_pymupdf_block_id,
+                "suppression_reason": opportunity.suppression_reason,
+            }
+        )
+    return rows
+
+
+def _is_oversized_fragment(block: Block) -> bool:
+    line_count = len(block.lines)
+    text_length = len(block.text or "")
+    return line_count >= 8 or text_length >= 420 or block.bbox.height >= 260
+
+
+def _fragment_debug_row(block: Block) -> dict[str, object]:
+    return {
+        "block_id": block.block_id,
+        "source_pymupdf_block_id": block.parent_block_ids[0] if block.parent_block_ids else None,
+        "line_count": len(block.lines),
+        "span_count": len(block.source_span_ids),
+        "text_length": len(block.text or ""),
+        "oversized": _is_oversized_fragment(block),
+        "orphan": not block.source_line_ids or not block.source_span_ids,
+        "boundary_confidence": None,
+    }

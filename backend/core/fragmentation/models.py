@@ -44,6 +44,14 @@ class SplitDecision:
     events: list[BoundaryEvent]
     split_reason: str
 
+@dataclass(slots=True, frozen=True)
+class SuppressedSplitOpportunity:
+    split_after_line: int
+    source_block_id: str
+    source_pymupdf_block_id: str
+    events: list[BoundaryEvent]
+    suppression_reason: str
+
 
 @dataclass(slots=True)
 class Fragment:
@@ -91,6 +99,10 @@ class FragmentationStageReport:
     source_block_count: int
     fragment_count: int
     split_count: int
+    average_lines_per_fragment: float
+    oversized_fragment_count: int
+    orphan_fragment_count: int
+    suppressed_split_count: int
     traces: list[TransportBlockFragmentationTrace]
 
 

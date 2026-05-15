@@ -39,10 +39,10 @@ def _run_sync_stage(stage, document: Document) -> Document:
 
 def _build_context(document: Document):
     from backend.core.pipeline import PipelineContext
-    from pathlib import Path
+    from backend.core.config import get_settings
 
     return PipelineContext(
         run_id=document.document_id,
         parser_version=document.parser_version,
-        storage_root=Path("artifacts"),
+        storage_root=get_settings().storage_root,
     )

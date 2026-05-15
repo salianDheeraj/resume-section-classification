@@ -33,6 +33,5 @@ artifacts-test/
 .env
 
 # Extracted data
-Resumes PDF/
-Resumes PDF Dataset/
+Resumes_PDF*/
 resume-pdf-datasets.zip

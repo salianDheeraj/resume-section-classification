@@ -1,0 +1,215 @@
+{
+  "document": {
+    "candidate_headings": [],
+    "created_at": "2026-05-18T19:19:12.225664Z",
+    "document_id": "doc_43ca52432b244595bae16d3b1d02b491",
+    "fingerprint": "04e5b105f246af844b94c3f8a66c6bec840a7c6841859f1c492fd5a24ab2ee46",
+    "geometry_audit": null,
+    "layout_topology": null,
+    "metadata": {
+      "extracted_at": "2026-05-18T19:19:12.223288+00:00",
+      "extraction_index": {
+        "pages": [
+          {
+            "blocks": [
+              {
+                "bbox": [
+                  0.0,
+                  0.0,
+                  356.3999938964844,
+                  504.0
+                ],
+                "block_index": 0,
+                "block_type": 1,
+                "line_count": 0,
+                "lines": [],
+                "span_count": 0,
+                "text": ""
+              }
+            ],
+            "height": 504.0,
+            "page_index": 0,
+            "rotation": 0,
+            "width": 356.3999938964844
+          }
+        ]
+      },
+      "geometry": {
+        "normalized_at": "2026-05-18T19:19:12.226278+00:00",
+        "preserves_raw_coordinates": true,
+        "provenance_mode": "eager_recorded"
+      },
+      "page_count": 1,
+      "parser_version": "0.1.0",
+      "preserves_raw_geometry": true,
+      "source_path": "/home/dheeraj/resume-section-classification/Resumes_PDF/NSE/f47f5b4a1c5a6028.pdf",
+      "source_pdf_id": "/home/dheeraj/resume-section-classification/Resumes_PDF/NSE/f47f5b4a1c5a6028.pdf"
+    },
+    "pages": [
+      {
+        "blocks": [
+          {
+            "bbox": {
+              "x0": 0.0,
+              "x1": 356.3999938964844,
+              "y0": 0.0,
+              "y1": 504.0
+            },
+            "block_id": "block_bf4f246d08814f41b6ea0783679e4553",
+            "block_index": 0,
+            "block_type": "1",
+            "created_by_stage": "block_construction",
+            "lines": [],
+            "merge_history": [],
+            "merge_operations": [],
+            "normalized_bbox": {
+              "x0": 0.0,
+              "x1": 1.0,
+              "y0": 0.0,
+              "y1": 1.0
+            },
+            "parent_block_ids": [],
+            "pymupdf_block_index": 0,
+            "pymupdf_block_size_bytes": 287,
+            "raw_bbox": {
+              "x0": 0.0,
+              "x1": 356.3999938964844,
+              "y0": 0.0,
+              "y1": 504.0
+            },
+            "source_line_ids": [],
+            "source_span_ids": [],
+            "text": ""
+          }
+        ],
+        "height": 504.0,
+        "metadata": {
+          "block_count": 1,
+          "extracted_at": "2026-05-18T19:19:12.225195+00:00",
+          "geometry": {
+            "normalized_at": "2026-05-18T19:19:12.226164+00:00"
+          },
+          "page_dict_keys": [
+            "width",
+            "height",
+            "blocks"
+          ],
+          "rotation": 0
+        },
+        "normalized_bbox": {
+          "x0": 0.0,
+          "x1": 1.0,
+          "y0": 0.0,
+          "y1": 1.0
+        },
+        "page_id": "page_44f84eb278334362bdaa3c427d9a9cd1",
+        "page_index": 0,
+        "raw_bbox": {
+          "x0": 0.0,
+          "x1": 356.3999938964844,
+          "y0": 0.0,
+          "y1": 504.0
+        },
+        "rotation": 0,
+        "width": 356.3999938964844
+      }
+    ],
+    "parser_version": "0.1.0",
+    "reading_order_nodes": [],
+    "regions": [],
+    "sections": [],
+    "source_path": "/home/dheeraj/resume-section-classification/Resumes_PDF/NSE/f47f5b4a1c5a6028.pdf",
+    "traces": [
+      {
+        "created_at": "2026-05-18T19:19:12.225546Z",
+        "details": {
+          "block_count": 1,
+          "page_index": 0,
+          "rotation": 0
+        },
+        "document_id": "doc_43ca52432b244595bae16d3b1d02b491",
+        "event": "page_extracted",
+        "input_artifacts": [],
+        "output_artifacts": [],
+        "stage": "extraction",
+        "trace_id": "trace_47f4d59938be47f8bc947a9e594327d9"
+      }
+    ],
+    "traversal_traces": [],
+    "unknown_regions": []
+  },
+  "metadata": {
+    "created_at": "2026-05-18T19:19:12.225664+00:00",
+    "document_id": "doc_43ca52432b244595bae16d3b1d02b491",
+    "document_metadata": {
+      "extracted_at": "2026-05-18T19:19:12.223288+00:00",
+      "extraction_index": {
+        "pages": [
+          {
+            "blocks": [
+              {
+                "bbox": [
+                  0.0,
+                  0.0,
+                  356.3999938964844,
+                  504.0
+                ],
+                "block_index": 0,
+                "block_type": 1,
+                "line_count": 0,
+                "lines": [],
+                "span_count": 0,
+                "text": ""
+              }
+            ],
+            "height": 504.0,
+            "page_index": 0,
+            "rotation": 0,
+            "width": 356.3999938964844
+          }
+        ]
+      },
+      "geometry": {
+        "normalized_at": "2026-05-18T19:19:12.226278+00:00",
+        "preserves_raw_coordinates": true,
+        "provenance_mode": "eager_recorded"
+      },
+      "page_count": 1,
+      "parser_version": "0.1.0",
+      "preserves_raw_geometry": true,
+      "source_path": "/home/dheeraj/resume-section-classification/Resumes_PDF/NSE/f47f5b4a1c5a6028.pdf",
+      "source_pdf_id": "/home/dheeraj/resume-section-classification/Resumes_PDF/NSE/f47f5b4a1c5a6028.pdf"
+    },
+    "extraction_index": {
+      "pages": [
+        {
+          "blocks": [
+            {
+              "bbox": [
+                0.0,
+                0.0,
+                356.3999938964844,
+                504.0
+              ],
+              "block_index": 0,
+              "block_type": 1,
+              "line_count": 0,
+              "lines": [],
+              "span_count": 0,
+              "text": ""
+            }
+          ],
+          "height": 504.0,
+          "page_index": 0,
+          "rotation": 0,
+          "width": 356.3999938964844
+        }
+      ]
+    },
+    "page_count": 1,
+    "parser_version": "0.1.0",
+    "saved_at": "2026-05-18T19:19:12.227591+00:00",
+    "source_path": "/home/dheeraj/resume-section-classification/Resumes_PDF/NSE/f47f5b4a1c5a6028.pdf",
+    "stage": "stage2_normalized"
+  }
+}

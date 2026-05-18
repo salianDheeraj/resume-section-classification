@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-ArtifactKind = Literal["raw", "normalized", "traces", "overlays"]
+ArtifactKind = Literal["raw", "normalized", "traces", "overlays", "audits"]
 
 
 @dataclass(slots=True)
@@ -31,8 +31,12 @@ class StorageLayout:
     def overlays_dir(self) -> Path:
         return self.root / "overlays"
 
+    @property
+    def audits_dir(self) -> Path:
+        return self.root / "audits"
+
     def ensure(self) -> None:
-        for directory in (self.artifacts_dir, self.raw_dir, self.normalized_dir, self.traces_dir, self.overlays_dir):
+        for directory in (self.artifacts_dir, self.raw_dir, self.normalized_dir, self.traces_dir, self.overlays_dir, self.audits_dir):
             directory.mkdir(parents=True, exist_ok=True)
 
     def resolve(self, kind: ArtifactKind) -> Path:
@@ -41,5 +45,6 @@ class StorageLayout:
             "normalized": self.normalized_dir,
             "traces": self.traces_dir,
             "overlays": self.overlays_dir,
+            "audits": self.audits_dir,
         }
         return mapping[kind]

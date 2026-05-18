@@ -10,7 +10,6 @@ from typing import Any
 from backend.core.extraction.geometry import bbox_union, normalize_bbox
 from backend.core.grouping.adaptive import AdaptiveMetrics, compute_adaptive_metrics
 from backend.core.grouping.artifacts import save_regions_artifact
-from backend.core.reading_graph.ordering import build_reading_graph
 from backend.models import Block, BoundingBox, Document, Page, ParseTrace, Region, UnknownRegion
 from backend.storage.artifacts import ArtifactStore
 
@@ -45,8 +44,7 @@ class RegionBuildResult:
 
 
 def form_regions(document: Document, *, store: ArtifactStore | None = None) -> Document:
-    prepared = document if document.reading_order_nodes else build_reading_graph(document)
-    grouped = prepared.model_copy(deep=True)
+    grouped = document.model_copy(deep=True)
     grouped.regions = []
     grouped.unknown_regions = []
 
@@ -111,13 +109,10 @@ def _block_lookup(document: Document) -> dict[str, Block]:
 
 def _cluster_blocks(document: Document, block_lookup: dict[str, Block], metrics: AdaptiveMetrics) -> list[RegionCluster]:
     clusters: list[RegionCluster] = []
-    nodes_by_page: dict[int, list[str]] = defaultdict(list)
-    for node in sorted(document.reading_order_nodes, key=lambda item: item.order_index):
-        nodes_by_page[node.page_index].append(node.block_id)
 
     for page in document.pages:
-        ordered_block_ids = nodes_by_page.get(page.page_index, [])
-        ordered_blocks = [block_lookup[block_id] for block_id in ordered_block_ids if block_id in block_lookup]
+        # Micro-sorting: top-to-bottom, left-to-right for regions
+        ordered_blocks = sorted(list(page.blocks), key=lambda b: (b.bbox.y0, b.bbox.x0))
         if not ordered_blocks:
             continue
         current = RegionCluster(page_index=page.page_index, blocks=[ordered_blocks[0]])

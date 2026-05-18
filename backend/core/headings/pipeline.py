@@ -12,6 +12,7 @@ from backend.core.headings.artifacts import save_heading_ingress_artifact, save_
 from backend.core.pipeline import PipelineContext
 from backend.models import Block, CandidateHeading, Document, Page, ParseTrace, Region, SectionType
 from backend.storage.artifacts import ArtifactStore
+from backend.core.validation import ValidationMode, FailureTaxonomy, assert_invariant
 
 LOGGER = logging.getLogger(__name__)
 
@@ -132,7 +133,7 @@ class HeadingDetectionStage(HeadingDetector):
 
     async def run(self, document: Document, context: PipelineContext) -> Document:
         heading_ingress = _build_heading_ingress_trace(document)
-        detected = detect_headings(document)
+        detected = detect_headings(document, context)
         root_anchor_trace = _build_root_anchor_trace(document, detected.candidate_headings)
         result = document.model_copy(deep=True)
         result.candidate_headings = detected.candidate_headings
@@ -172,7 +173,10 @@ class HeadingDetectionStage(HeadingDetector):
         return result
 
 
-def detect_headings(document: Document) -> HeadingDetectionResult:
+def detect_headings(document: Document, context: PipelineContext | None = None) -> HeadingDetectionResult:
+    if context is None:
+        from pathlib import Path
+        context = PipelineContext(run_id="test", parser_version="test", storage_root=Path("."))
     block_lookup = _block_lookup(document)
     region_lookup = _region_lookup(document)
     block_order = _block_order(document)
@@ -260,6 +264,37 @@ def detect_headings(document: Document) -> HeadingDetectionResult:
         rejected_candidates.extend(page_rejected)
 
     candidate_headings.sort(key=lambda item: (item.page_index, block_order.get(item.source_node_id or "", 10**9), item.heading_id))
+    
+    # Check READING_ORDER_DISCONTINUITY for candidates
+    prev_order = -1
+    for candidate in candidate_headings:
+        curr_order = block_order.get(candidate.source_node_id or "", 10**9)
+        assert_invariant(
+            curr_order >= prev_order,
+            context.validation_mode,
+            FailureTaxonomy.READING_ORDER_DISCONTINUITY,
+            "headings",
+            f"Heading {candidate.heading_id} violates reading order sequence.",
+            affected_ids=[candidate.heading_id],
+            violations_record=context.violations,
+        )
+        prev_order = curr_order
+        
+        # Check ANCHOR_EMBEDDED_IN_CONTENT for promoted root anchors
+        if "LEXICAL_MATCH" in candidate.reason_codes or is_strong_section_anchor(candidate, block_lookup.get(candidate.source_node_id or ""), None):
+            block = block_lookup.get(candidate.source_node_id or "")
+            if block:
+                assert_invariant(
+                    len(block.lines) <= 2,
+                    context.validation_mode,
+                    FailureTaxonomy.ANCHOR_EMBEDDED_IN_CONTENT,
+                    "headings",
+                    f"Promoted heading {candidate.heading_id} is embedded inside a large content block.",
+                    affected_ids=[candidate.heading_id],
+                    source_lineage=[block.block_id],
+                    violations_record=context.violations,
+                )
+
     return HeadingDetectionResult(
         candidate_headings=candidate_headings,
         rejected_candidates=rejected_candidates,
@@ -572,7 +607,7 @@ def _too_long_to_be_heading(text: str) -> bool:
     return len(text.split()) > 6 or len(text) > 64
 
 
-def is_strong_section_anchor(heading: CandidateHeading, block: Block, page: Page) -> bool:
+def is_strong_section_anchor(heading: CandidateHeading, block: Block, page: Page, debug: bool = False) -> bool:
     """
     Determine if a heading is strong enough to anchor a root-level section.
     
@@ -584,54 +619,112 @@ def is_strong_section_anchor(heading: CandidateHeading, block: Block, page: Page
     
     Returns True only if multiple conditions align.
     """
+    import os
+    import sys
+    enable_debug = debug or os.getenv("SEMFUSION_DEBUG_TRANSITIONS") == "1"
+    
     if not block or not page or page.height is None or page.height <= 0:
+        if enable_debug:
+            msg = f"[ANCHOR] {heading.text}: REJECTED - Invalid block/page context"
+            print(msg, file=sys.stderr)
+            sys.stderr.flush()
         return False
+    
+    text = (block.text or "").strip()
+    word_count = len(text.split())
+    page_height = float(page.height)
+    is_lexical = "LEXICAL_MATCH" in (heading.reason_codes or [])
+    is_exact = "EXACT_MATCH" in (heading.reason_codes or [])
+    has_font = "FONT_CUE" in (heading.reason_codes or [])
+    has_isolation = "STRUCTURAL_ISOLATION" in (heading.reason_codes or [])
+    y0_percent = (block.bbox.y0 / page_height) * 100
     
     # Lexical-first: if the candidate is a lexical match for a known
     # resume heading, promote it as a strong anchor regardless of weak
     # visual cues. Still avoid promoting inline labels or very long
     # phrases.
-    if "LEXICAL_MATCH" in heading.reason_codes:
-        text = (block.text or "").strip()
-        word_count = len(text.split())
+    if is_lexical:
         if word_count > 6:
+            if enable_debug:
+                msg = f"[ANCHOR] {heading.text}: REJECTED - LEXICAL but {word_count} words > 6"
+                print(msg, file=sys.stderr)
+                sys.stderr.flush()
             return False
-        page_height = float(page.height)
         if block.bbox.y0 > page_height * 0.9:
+            if enable_debug:
+                msg = f"[ANCHOR] {heading.text}: REJECTED - LEXICAL but at y0={y0_percent:.1f}% (bottom of page)"
+                print(msg, file=sys.stderr)
+                sys.stderr.flush()
             return False
+        if enable_debug:
+            msg = f"[ANCHOR] {heading.text}: STRONG ✓ (LEXICAL_MATCH, {word_count} words, y0={y0_percent:.1f}%)"
+            print(msg, file=sys.stderr)
+            sys.stderr.flush()
         return True
 
     # High confidence check (visual-first)
     if heading.score >= 0.85:
         # Must still be short
-        text = (block.text or "").strip()
-        word_count = len(text.split())
         if word_count > 5:
+            if enable_debug:
+                msg = f"[ANCHOR] {heading.text}: REJECTED - Score {heading.score:.2f} >= 0.85 but {word_count} words > 5"
+                print(msg, file=sys.stderr)
+                sys.stderr.flush()
             return False
         # Must not be buried mid-page
-        page_height = float(page.height)
         if block.bbox.y0 > page_height * 0.8:
+            if enable_debug:
+                msg = f"[ANCHOR] {heading.text}: REJECTED - Score {heading.score:.2f} >= 0.85 but at y0={y0_percent:.1f}% (> 80%)"
+                print(msg, file=sys.stderr)
+                sys.stderr.flush()
             return False
+        if enable_debug:
+            msg = f"[ANCHOR] {heading.text}: STRONG ✓ (Score {heading.score:.2f}, {word_count} words, y0={y0_percent:.1f}%)"
+            print(msg, file=sys.stderr)
+            sys.stderr.flush()
         return True
 
     # For lower confidence, require EXACT_MATCH + strong supporting signals
-    if "EXACT_MATCH" not in heading.reason_codes:
+    if not is_exact:
+        if enable_debug:
+            msg = f"[ANCHOR] {heading.text}: REJECTED - Score {heading.score:.2f} < 0.85 AND not EXACT_MATCH"
+            print(msg, file=sys.stderr)
+            sys.stderr.flush()
         return False
 
-    text = (block.text or "").strip()
-    word_count = len(text.split())
     if word_count > 5:
+        if enable_debug:
+            msg = f"[ANCHOR] {heading.text}: REJECTED - EXACT_MATCH + {word_count} words > 5"
+            print(msg, file=sys.stderr)
+            sys.stderr.flush()
         return False
 
-    page_height = float(page.height)
     if block.bbox.y0 > page_height * 0.8:
+        if enable_debug:
+            msg = f"[ANCHOR] {heading.text}: REJECTED - EXACT_MATCH at y0={y0_percent:.1f}% (> 80%)"
+            print(msg, file=sys.stderr)
+            sys.stderr.flush()
         return False
 
     # Check for strong supporting signals in reason codes
-    has_font_signal = "FONT_CUE" in heading.reason_codes
-    has_isolation_signal = "STRUCTURAL_ISOLATION" in heading.reason_codes
-
-    return has_font_signal or has_isolation_signal
+    if not (has_font or has_isolation):
+        if enable_debug:
+            msg = f"[ANCHOR] {heading.text}: REJECTED - EXACT_MATCH but no FONT_CUE or ISOLATION (codes: {heading.reason_codes})"
+            print(msg, file=sys.stderr)
+            sys.stderr.flush()
+        return False
+    
+    if enable_debug:
+        signals = []
+        if has_font:
+            signals.append("FONT_CUE")
+        if has_isolation:
+            signals.append("ISOLATION")
+        msg = f"[ANCHOR] {heading.text}: STRONG ✓ (EXACT_MATCH + {'+'.join(signals)}, {word_count} words, y0={y0_percent:.1f}%)"
+        print(msg, file=sys.stderr)
+        sys.stderr.flush()
+    
+    return True
 
 
 def _display_heading_title(text: str) -> str:

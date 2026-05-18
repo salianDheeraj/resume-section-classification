@@ -1,0 +1,215 @@
+{
+  "document": {
+    "candidate_headings": [],
+    "created_at": "2026-05-18T19:21:52.680937Z",
+    "document_id": "doc_c75706d708674766b4faff66fe5152b9",
+    "fingerprint": "04e5b105f246af844b94c3f8a66c6bec840a7c6841859f1c492fd5a24ab2ee46",
+    "geometry_audit": null,
+    "layout_topology": null,
+    "metadata": {
+      "extracted_at": "2026-05-18T19:21:52.677698+00:00",
+      "extraction_index": {
+        "pages": [
+          {
+            "blocks": [
+              {
+                "bbox": [
+                  0.0,
+                  0.0,
+                  396.0,
+                  512.6400146484375
+                ],
+                "block_index": 0,
+                "block_type": 1,
+                "line_count": 0,
+                "lines": [],
+                "span_count": 0,
+                "text": ""
+              }
+            ],
+            "height": 512.6400146484375,
+            "page_index": 0,
+            "rotation": 0,
+            "width": 396.0
+          }
+        ]
+      },
+      "geometry": {
+        "normalized_at": "2026-05-18T19:21:52.681601+00:00",
+        "preserves_raw_coordinates": true,
+        "provenance_mode": "eager_recorded"
+      },
+      "page_count": 1,
+      "parser_version": "0.1.0",
+      "preserves_raw_geometry": true,
+      "source_path": "/home/dheeraj/resume-section-classification/Resumes_PDF/Health_Fitness resumes/Image_41.pdf",
+      "source_pdf_id": "/home/dheeraj/resume-section-classification/Resumes_PDF/Health_Fitness resumes/Image_41.pdf"
+    },
+    "pages": [
+      {
+        "blocks": [
+          {
+            "bbox": {
+              "x0": 0.0,
+              "x1": 396.0,
+              "y0": 0.0,
+              "y1": 512.6400146484375
+            },
+            "block_id": "block_c58e65b6c30449aab5ee7f9ad95dd943",
+            "block_index": 0,
+            "block_type": "1",
+            "created_by_stage": "block_construction",
+            "lines": [],
+            "merge_history": [],
+            "merge_operations": [],
+            "normalized_bbox": {
+              "x0": 0.0,
+              "x1": 1.0,
+              "y0": 0.0,
+              "y1": 1.0
+            },
+            "parent_block_ids": [],
+            "pymupdf_block_index": 0,
+            "pymupdf_block_size_bytes": 287,
+            "raw_bbox": {
+              "x0": 0.0,
+              "x1": 396.0,
+              "y0": 0.0,
+              "y1": 512.6400146484375
+            },
+            "source_line_ids": [],
+            "source_span_ids": [],
+            "text": ""
+          }
+        ],
+        "height": 512.6400146484375,
+        "metadata": {
+          "block_count": 1,
+          "extracted_at": "2026-05-18T19:21:52.680538+00:00",
+          "geometry": {
+            "normalized_at": "2026-05-18T19:21:52.681489+00:00"
+          },
+          "page_dict_keys": [
+            "width",
+            "height",
+            "blocks"
+          ],
+          "rotation": 0
+        },
+        "normalized_bbox": {
+          "x0": 0.0,
+          "x1": 1.0,
+          "y0": 0.0,
+          "y1": 1.0
+        },
+        "page_id": "page_840e94e9a31b40608ba540bac2d45b04",
+        "page_index": 0,
+        "raw_bbox": {
+          "x0": 0.0,
+          "x1": 396.0,
+          "y0": 0.0,
+          "y1": 512.6400146484375
+        },
+        "rotation": 0,
+        "width": 396.0
+      }
+    ],
+    "parser_version": "0.1.0",
+    "reading_order_nodes": [],
+    "regions": [],
+    "sections": [],
+    "source_path": "/home/dheeraj/resume-section-classification/Resumes_PDF/Health_Fitness resumes/Image_41.pdf",
+    "traces": [
+      {
+        "created_at": "2026-05-18T19:21:52.680828Z",
+        "details": {
+          "block_count": 1,
+          "page_index": 0,
+          "rotation": 0
+        },
+        "document_id": "doc_c75706d708674766b4faff66fe5152b9",
+        "event": "page_extracted",
+        "input_artifacts": [],
+        "output_artifacts": [],
+        "stage": "extraction",
+        "trace_id": "trace_c030e33b72c2471dadd2b33b1393b91c"
+      }
+    ],
+    "traversal_traces": [],
+    "unknown_regions": []
+  },
+  "metadata": {
+    "created_at": "2026-05-18T19:21:52.680937+00:00",
+    "document_id": "doc_c75706d708674766b4faff66fe5152b9",
+    "document_metadata": {
+      "extracted_at": "2026-05-18T19:21:52.677698+00:00",
+      "extraction_index": {
+        "pages": [
+          {
+            "blocks": [
+              {
+                "bbox": [
+                  0.0,
+                  0.0,
+                  396.0,
+                  512.6400146484375
+                ],
+                "block_index": 0,
+                "block_type": 1,
+                "line_count": 0,
+                "lines": [],
+                "span_count": 0,
+                "text": ""
+              }
+            ],
+            "height": 512.6400146484375,
+            "page_index": 0,
+            "rotation": 0,
+            "width": 396.0
+          }
+        ]
+      },
+      "geometry": {
+        "normalized_at": "2026-05-18T19:21:52.681601+00:00",
+        "preserves_raw_coordinates": true,
+        "provenance_mode": "eager_recorded"
+      },
+      "page_count": 1,
+      "parser_version": "0.1.0",
+      "preserves_raw_geometry": true,
+      "source_path": "/home/dheeraj/resume-section-classification/Resumes_PDF/Health_Fitness resumes/Image_41.pdf",
+      "source_pdf_id": "/home/dheeraj/resume-section-classification/Resumes_PDF/Health_Fitness resumes/Image_41.pdf"
+    },
+    "extraction_index": {
+      "pages": [
+        {
+          "blocks": [
+            {
+              "bbox": [
+                0.0,
+                0.0,
+                396.0,
+                512.6400146484375
+              ],
+              "block_index": 0,
+              "block_type": 1,
+              "line_count": 0,
+              "lines": [],
+              "span_count": 0,
+              "text": ""
+            }
+          ],
+          "height": 512.6400146484375,
+          "page_index": 0,
+          "rotation": 0,
+          "width": 396.0
+        }
+      ]
+    },
+    "page_count": 1,
+    "parser_version": "0.1.0",
+    "saved_at": "2026-05-18T19:21:52.682988+00:00",
+    "source_path": "/home/dheeraj/resume-section-classification/Resumes_PDF/Health_Fitness resumes/Image_41.pdf",
+    "stage": "stage2_normalized"
+  }
+}

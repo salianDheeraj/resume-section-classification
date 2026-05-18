@@ -12,6 +12,7 @@ from backend.core.sections.base import SectionBuilder
 from backend.core.sections.artifacts import save_sections_artifact
 from backend.models import BoundingBox, Block, CandidateHeading, Document, ParseTrace, Region, Section, UnknownRegion, SectionType
 from backend.storage.artifacts import ArtifactStore
+from backend.core.validation import ValidationMode, FailureTaxonomy, assert_invariant
 
 LOGGER = logging.getLogger(__name__)
 
@@ -41,7 +42,7 @@ class SectionReconstructionStage(SectionBuilder):
     store: ArtifactStore | None = None
 
     async def run(self, document: Document, context: PipelineContext) -> Document:
-        result = reconstruct_sections(document)
+        result = reconstruct_sections(document, context)
         reconstructed = document.model_copy(deep=True)
         reconstructed.sections = result.sections
         reconstructed.metadata = dict(reconstructed.metadata)
@@ -70,7 +71,10 @@ class SectionReconstructionStage(SectionBuilder):
         return reconstructed
 
 
-def reconstruct_sections(document: Document) -> SectionReconstructionResult:
+def reconstruct_sections(document: Document, context: PipelineContext | None = None) -> SectionReconstructionResult:
+    if context is None:
+        from pathlib import Path
+        context = PipelineContext(run_id="test", parser_version="test", storage_root=Path("."))
     block_order = _block_order(document)
     segments: list[SectionSegment] = []
     # Prefer ownership-driven reconstruction when ownership assignments are available
@@ -263,7 +267,7 @@ def reconstruct_sections(document: Document) -> SectionReconstructionResult:
         section.order_index = order_index
 
     # Validate section ownership spans
-    validation_issues = _validate_section_ownership_spans(sections, segments)
+    validation_issues = _validate_section_ownership_spans(sections, segments, context)
     if validation_issues:
         LOGGER.debug("section ownership validation issues: %s", validation_issues)
 
@@ -366,7 +370,7 @@ def _compute_owned_region_ids(
     return region_ids, unknown_region_ids
 
 
-def _validate_section_ownership_spans(sections: list[Section], segments: list[SectionSegment]) -> list[str]:
+def _validate_section_ownership_spans(sections: list[Section], segments: list[SectionSegment], context: PipelineContext) -> list[str]:
     """
     Validate that section ownership spans are consistent and non-overlapping.
     
@@ -388,8 +392,16 @@ def _validate_section_ownership_spans(sections: list[Section], segments: list[Se
         
         for idx in range(section.start_region_index, section.end_region_index):
             if idx in segment_ownership:
-                issues.append(
-                    f"Segment {idx} owned by both '{segment_ownership[idx]}' and '{section.title}'"
+                issue_msg = f"Segment {idx} owned by both '{segment_ownership[idx]}' and '{section.title}'"
+                issues.append(issue_msg)
+                assert_invariant(
+                    False,
+                    context.validation_mode,
+                    FailureTaxonomy.BOUNDARY_FALSE_POSITIVE,
+                    "sections",
+                    issue_msg,
+                    affected_ids=[],
+                    violations_record=context.violations,
                 )
             segment_ownership[idx] = section.title
     
@@ -398,14 +410,34 @@ def _validate_section_ownership_spans(sections: list[Section], segments: list[Se
     if owned_indices:
         # Check starting gap
         if owned_indices[0] > 0:
-            issues.append(f"Segments 0-{owned_indices[0]-1} are unowned")
+            issue_msg = f"Segments 0-{owned_indices[0]-1} are unowned"
+            issues.append(issue_msg)
+            assert_invariant(
+                False,
+                context.validation_mode,
+                FailureTaxonomy.SPAN_PROVENANCE_LOSS,
+                "sections",
+                issue_msg,
+                affected_ids=[],
+                violations_record=context.violations,
+            )
         
         # Check gaps between sections
         for i in range(len(owned_indices) - 1):
             if owned_indices[i + 1] - owned_indices[i] > 1:
                 gap_start = owned_indices[i] + 1
                 gap_end = owned_indices[i + 1] - 1
-                issues.append(f"Gap: segments {gap_start}-{gap_end} are unowned")
+                issue_msg = f"Gap: segments {gap_start}-{gap_end} are unowned"
+                issues.append(issue_msg)
+                assert_invariant(
+                    False,
+                    context.validation_mode,
+                    FailureTaxonomy.SPAN_PROVENANCE_LOSS,
+                    "sections",
+                    issue_msg,
+                    affected_ids=[],
+                    violations_record=context.violations,
+                )
     
     return issues
 

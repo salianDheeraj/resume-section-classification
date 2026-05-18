@@ -1,0 +1,192 @@
+{
+  "document": {
+    "candidate_headings": [],
+    "created_at": "2026-05-18T19:21:52.719227Z",
+    "document_id": "doc_bbdd81373fb74d0d851b5404c3209943",
+    "fingerprint": "04e5b105f246af844b94c3f8a66c6bec840a7c6841859f1c492fd5a24ab2ee46",
+    "geometry_audit": null,
+    "layout_topology": null,
+    "metadata": {
+      "extracted_at": "2026-05-18T19:21:52.717495+00:00",
+      "extraction_index": {
+        "pages": [
+          {
+            "blocks": [
+              {
+                "bbox": [
+                  0.0,
+                  0.0,
+                  576.0,
+                  1084.3199462890625
+                ],
+                "block_index": 0,
+                "block_type": 1,
+                "line_count": 0,
+                "lines": [],
+                "span_count": 0,
+                "text": ""
+              }
+            ],
+            "height": 1084.3199462890625,
+            "page_index": 0,
+            "rotation": 0,
+            "width": 576.0
+          }
+        ]
+      },
+      "page_count": 1,
+      "parser_version": "0.1.0",
+      "preserves_raw_geometry": true,
+      "source_path": "/home/dheeraj/resume-section-classification/Resumes_PDF/DotNet Developer resumes/Image_61.pdf",
+      "source_pdf_id": "/home/dheeraj/resume-section-classification/Resumes_PDF/DotNet Developer resumes/Image_61.pdf"
+    },
+    "pages": [
+      {
+        "blocks": [
+          {
+            "bbox": {
+              "x0": 0.0,
+              "x1": 576.0,
+              "y0": 0.0,
+              "y1": 1084.3199462890625
+            },
+            "block_id": "block_96800aaca4f841b3ab14e5fc078fbe90",
+            "block_index": 0,
+            "block_type": "1",
+            "created_by_stage": "block_construction",
+            "lines": [],
+            "merge_history": [],
+            "merge_operations": [],
+            "normalized_bbox": null,
+            "parent_block_ids": [],
+            "pymupdf_block_index": 0,
+            "pymupdf_block_size_bytes": 292,
+            "raw_bbox": {
+              "x0": 0.0,
+              "x1": 576.0,
+              "y0": 0.0,
+              "y1": 1084.3199462890625
+            },
+            "source_line_ids": [],
+            "source_span_ids": [],
+            "text": ""
+          }
+        ],
+        "height": 1084.3199462890625,
+        "metadata": {
+          "block_count": 1,
+          "extracted_at": "2026-05-18T19:21:52.719073+00:00",
+          "page_dict_keys": [
+            "width",
+            "height",
+            "blocks"
+          ],
+          "rotation": 0
+        },
+        "normalized_bbox": null,
+        "page_id": "page_669d4abf56894036a90ef9e47125b55a",
+        "page_index": 0,
+        "raw_bbox": {
+          "x0": 0.0,
+          "x1": 576.0,
+          "y0": 0.0,
+          "y1": 1084.3199462890625
+        },
+        "rotation": 0,
+        "width": 576.0
+      }
+    ],
+    "parser_version": "0.1.0",
+    "reading_order_nodes": [],
+    "regions": [],
+    "sections": [],
+    "source_path": "/home/dheeraj/resume-section-classification/Resumes_PDF/DotNet Developer resumes/Image_61.pdf",
+    "traces": [
+      {
+        "created_at": "2026-05-18T19:21:52.719154Z",
+        "details": {
+          "block_count": 1,
+          "page_index": 0,
+          "rotation": 0
+        },
+        "document_id": "doc_bbdd81373fb74d0d851b5404c3209943",
+        "event": "page_extracted",
+        "input_artifacts": [],
+        "output_artifacts": [],
+        "stage": "extraction",
+        "trace_id": "trace_e58966eec17044e7bc1befdcce863508"
+      }
+    ],
+    "traversal_traces": [],
+    "unknown_regions": []
+  },
+  "metadata": {
+    "created_at": "2026-05-18T19:21:52.719227+00:00",
+    "document_id": "doc_bbdd81373fb74d0d851b5404c3209943",
+    "document_metadata": {
+      "extracted_at": "2026-05-18T19:21:52.717495+00:00",
+      "extraction_index": {
+        "pages": [
+          {
+            "blocks": [
+              {
+                "bbox": [
+                  0.0,
+                  0.0,
+                  576.0,
+                  1084.3199462890625
+                ],
+                "block_index": 0,
+                "block_type": 1,
+                "line_count": 0,
+                "lines": [],
+                "span_count": 0,
+                "text": ""
+              }
+            ],
+            "height": 1084.3199462890625,
+            "page_index": 0,
+            "rotation": 0,
+            "width": 576.0
+          }
+        ]
+      },
+      "page_count": 1,
+      "parser_version": "0.1.0",
+      "preserves_raw_geometry": true,
+      "source_path": "/home/dheeraj/resume-section-classification/Resumes_PDF/DotNet Developer resumes/Image_61.pdf",
+      "source_pdf_id": "/home/dheeraj/resume-section-classification/Resumes_PDF/DotNet Developer resumes/Image_61.pdf"
+    },
+    "extraction_index": {
+      "pages": [
+        {
+          "blocks": [
+            {
+              "bbox": [
+                0.0,
+                0.0,
+                576.0,
+                1084.3199462890625
+              ],
+              "block_index": 0,
+              "block_type": 1,
+              "line_count": 0,
+              "lines": [],
+              "span_count": 0,
+              "text": ""
+            }
+          ],
+          "height": 1084.3199462890625,
+          "page_index": 0,
+          "rotation": 0,
+          "width": 576.0
+        }
+      ]
+    },
+    "page_count": 1,
+    "parser_version": "0.1.0",
+    "saved_at": "2026-05-18T19:21:52.719674+00:00",
+    "source_path": "/home/dheeraj/resume-section-classification/Resumes_PDF/DotNet Developer resumes/Image_61.pdf",
+    "stage": "stage1_raw"
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "document": {
+    "candidate_headings": [],
+    "created_at": "2026-05-18T19:21:52.694028Z",
+    "document_id": "doc_a271961aaf954790aba81849b0ebefe2",
+    "fingerprint": "04e5b105f246af844b94c3f8a66c6bec840a7c6841859f1c492fd5a24ab2ee46",
+    "geometry_audit": null,
+    "layout_topology": null,
+    "metadata": {
+      "extracted_at": "2026-05-18T19:21:52.691433+00:00",
+      "extraction_index": {
+        "pages": [
+          {
+            "blocks": [
+              {
+                "bbox": [
+                  0.0,
+                  0.0,
+                  552.9600219726562,
+                  737.280029296875
+                ],
+                "block_index": 0,
+                "block_type": 1,
+                "line_count": 0,
+                "lines": [],
+                "span_count": 0,
+                "text": ""
+              }
+            ],
+            "height": 737.280029296875,
+            "page_index": 0,
+            "rotation": 0,
+            "width": 552.9600219726562
+          }
+        ]
+      },
+      "page_count": 1,
+      "parser_version": "0.1.0",
+      "preserves_raw_geometry": true,
+      "source_path": "/home/dheeraj/resume-section-classification/Resumes_PDF/PythonDeveloper/2babcd2d895a1b52.pdf",
+      "source_pdf_id": "/home/dheeraj/resume-section-classification/Resumes_PDF/PythonDeveloper/2babcd2d895a1b52.pdf"
+    },
+    "pages": [
+      {
+        "blocks": [
+          {
+            "bbox": {
+              "x0": 0.0,
+              "x1": 552.9600219726562,
+              "y0": 0.0,
+              "y1": 737.280029296875
+            },
+            "block_id": "block_2307510d01d44439b972892f94c7432e",
+            "block_index": 0,
+            "block_type": "1",
+            "created_by_stage": "block_construction",
+            "lines": [],
+            "merge_history": [],
+            "merge_operations": [],
+            "normalized_bbox": null,
+            "parent_block_ids": [],
+            "pymupdf_block_index": 0,
+            "pymupdf_block_size_bytes": 312,
+            "raw_bbox": {
+              "x0": 0.0,
+              "x1": 552.9600219726562,
+              "y0": 0.0,
+              "y1": 737.280029296875
+            },
+            "source_line_ids": [],
+            "source_span_ids": [],
+            "text": ""
+          }
+        ],
+        "height": 737.280029296875,
+        "metadata": {
+          "block_count": 1,
+          "extracted_at": "2026-05-18T19:21:52.693805+00:00",
+          "page_dict_keys": [
+            "width",
+            "height",
+            "blocks"
+          ],
+          "rotation": 0
+        },
+        "normalized_bbox": null,
+        "page_id": "page_bd755c21df7144c4bbbb4ba1bcdb91ef",
+        "page_index": 0,
+        "raw_bbox": {
+          "x0": 0.0,
+          "x1": 552.9600219726562,
+          "y0": 0.0,
+          "y1": 737.280029296875
+        },
+        "rotation": 0,
+        "width": 552.9600219726562
+      }
+    ],
+    "parser_version": "0.1.0",
+    "reading_order_nodes": [],
+    "regions": [],
+    "sections": [],
+    "source_path": "/home/dheeraj/resume-section-classification/Resumes_PDF/PythonDeveloper/2babcd2d895a1b52.pdf",
+    "traces": [
+      {
+        "created_at": "2026-05-18T19:21:52.693924Z",
+        "details": {
+          "block_count": 1,
+          "page_index": 0,
+          "rotation": 0
+        },
+        "document_id": "doc_a271961aaf954790aba81849b0ebefe2",
+        "event": "page_extracted",
+        "input_artifacts": [],
+        "output_artifacts": [],
+        "stage": "extraction",
+        "trace_id": "trace_6953e092910e4580bbf13d883756ec52"
+      }
+    ],
+    "traversal_traces": [],
+    "unknown_regions": []
+  },
+  "metadata": {
+    "created_at": "2026-05-18T19:21:52.694028+00:00",
+    "document_id": "doc_a271961aaf954790aba81849b0ebefe2",
+    "document_metadata": {
+      "extracted_at": "2026-05-18T19:21:52.691433+00:00",
+      "extraction_index": {
+        "pages": [
+          {
+            "blocks": [
+              {
+                "bbox": [
+                  0.0,
+                  0.0,
+                  552.9600219726562,
+                  737.280029296875
+                ],
+                "block_index": 0,
+                "block_type": 1,
+                "line_count": 0,
+                "lines": [],
+                "span_count": 0,
+                "text": ""
+              }
+            ],
+            "height": 737.280029296875,
+            "page_index": 0,
+            "rotation": 0,
+            "width": 552.9600219726562
+          }
+        ]
+      },
+      "page_count": 1,
+      "parser_version": "0.1.0",
+      "preserves_raw_geometry": true,
+      "source_path": "/home/dheeraj/resume-section-classification/Resumes_PDF/PythonDeveloper/2babcd2d895a1b52.pdf",
+      "source_pdf_id": "/home/dheeraj/resume-section-classification/Resumes_PDF/PythonDeveloper/2babcd2d895a1b52.pdf"
+    },
+    "extraction_index": {
+      "pages": [
+        {
+          "blocks": [
+            {
+              "bbox": [
+                0.0,
+                0.0,
+                552.9600219726562,
+                737.280029296875
+              ],
+              "block_index": 0,
+              "block_type": 1,
+              "line_count": 0,
+              "lines": [],
+              "span_count": 0,
+              "text": ""
+            }
+          ],
+          "height": 737.280029296875,
+          "page_index": 0,
+          "rotation": 0,
+          "width": 552.9600219726562
+        }
+      ]
+    },
+    "page_count": 1,
+    "parser_version": "0.1.0",
+    "saved_at": "2026-05-18T19:21:52.694661+00:00",
+    "source_path": "/home/dheeraj/resume-section-classification/Resumes_PDF/PythonDeveloper/2babcd2d895a1b52.pdf",
+    "stage": "stage1_raw"
+  }
+}

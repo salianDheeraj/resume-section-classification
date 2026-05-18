@@ -1,0 +1,46 @@
+{
+  "document_id": "doc_267580f6593043c4ad9b8b3de72076c6",
+  "pages": [
+    {
+      "index": 0,
+      "width": 356.3999938964844,
+      "height": 504.0,
+      "block_count": 1
+    }
+  ],
+  "sections": [
+    {
+      "section_id": "section_0",
+      "label": "Unlabeled-0",
+      "blocks": [
+        {
+          "block_id": "block_484a060e20784f29a09014f04db9c85a",
+          "text": "",
+          "page": 0,
+          "block_type": "empty",
+          "bbox": {
+            "x0": 0.0,
+            "y0": 0.0,
+            "x1": 1.0,
+            "y1": 1.0
+          }
+        }
+      ],
+      "anchor": null,
+      "metadata": {
+        "start_y": 0.0,
+        "end_y": 504.0,
+        "pages": [
+          0
+        ],
+        "locality_bounded": true
+      }
+    }
+  ],
+  "metadata": {
+    "reconstruction_mode": "locality_bounded",
+    "max_heading_claim_distance": 150.0,
+    "max_section_span": 400.0,
+    "min_spacing_discontinuity": 40.0
+  }
+}

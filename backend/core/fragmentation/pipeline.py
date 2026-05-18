@@ -20,14 +20,18 @@ from .models import (
     SuppressedSplitOpportunity,
     TransportBlockFragmentationTrace,
 )
+from backend.core.validation import ValidationMode, FailureTaxonomy, assert_invariant
 
 
 @dataclass(slots=True)
 class FragmentationStage:
     store: ArtifactStore | None = None
 
-    async def run(self, document: Document, context: PipelineContext) -> Document:
-        fragmented_document, report = fragment_document(document)
+    async def run(self, document: Document, context: PipelineContext | None = None) -> Document:
+        if context is None:
+            from pathlib import Path as _Path
+            context = PipelineContext(run_id="test", parser_version="test", storage_root=_Path("."))
+        fragmented_document, report = fragment_document(document, context)
 
         if self.store is not None:
             artifact_path = save_stage2_fragmentation_artifact(self.store, document=fragmented_document, report=report)
@@ -48,7 +52,7 @@ class FragmentationStage:
         return fragmented_document
 
 
-def fragment_document(document: Document) -> tuple[Document, FragmentationStageReport]:
+def fragment_document(document: Document, context: PipelineContext) -> tuple[Document, FragmentationStageReport]:
     result = document.model_copy(deep=True)
     traces: list[TransportBlockFragmentationTrace] = []
     source_block_count = 0
@@ -86,6 +90,26 @@ def fragment_document(document: Document) -> tuple[Document, FragmentationStageR
                 oversized_fragment_count += 1
             if not block.source_line_ids or not block.source_span_ids:
                 orphan_fragment_count += 1
+                assert_invariant(
+                    False,
+                    context.validation_mode,
+                    FailureTaxonomy.SPAN_PROVENANCE_LOSS,
+                    "fragmentation",
+                    "Fragment lost source lineage (orphan fragment).",
+                    affected_ids=[block.block_id],
+                    violations_record=context.violations,
+                )
+            
+            assert_invariant(
+                block.bbox.height > 0 and block.bbox.width > 0,
+                context.validation_mode,
+                FailureTaxonomy.FRAGMENT_GEOMETRY_INVALID,
+                "fragmentation",
+                "Fragment geometry is empty or invalid.",
+                affected_ids=[block.block_id],
+                violations_record=context.violations,
+            )
+
             page_fragment_debug.append(_fragment_debug_row(block))
 
         page.blocks = fragmented_blocks

@@ -115,3 +115,32 @@ def validate_page_dimensions(*, page_width: float, page_height: float) -> None:
 def reject_rotation(rotation: int, *, page_index: int) -> None:
     if rotation % 360 != 0:
         raise RotationRejectedError(f"page {page_index} has rotation {rotation}; rotated pages are not supported")
+
+
+def normalize_bbox_recorded(
+    bbox: BoundingBox,
+    *,
+    page_width: float,
+    page_height: float,
+    stage: str = "normalization",
+) -> tuple[BoundingBox, dict]:
+    """
+    Normalize bbox coordinates from PDF space to [0, 1] range.
+    
+    Returns:
+        (normalized_bbox, record_dict) where record contains transform details
+    """
+    validate_page_dimensions(page_width=page_width, page_height=page_height)
+    
+    normalized = normalize_bbox(bbox, page_width=page_width, page_height=page_height)
+    
+    # Simple record format for minimal tracking
+    record = {
+        "stage": stage,
+        "input_bbox": bbox.model_dump(),
+        "output_bbox": normalized.model_dump(),
+        "page_width": page_width,
+        "page_height": page_height,
+    }
+    
+    return normalized, record

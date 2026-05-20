@@ -4,6 +4,7 @@
 import sys
 from pathlib import Path
 import json
+import asyncio
 
 from backend.core.extraction.pipeline import PdfExtractionPipeline
 from backend.core.normalization.pipeline import GeometryNormalizationStage
@@ -13,7 +14,7 @@ from backend.storage.layout import StorageLayout
 from backend.core.pipeline import PipelineContext
 
 
-async def test_semantic_reconstruction():
+def test_semantic_reconstruction():
     """Load resumes, extract, normalize, build semantic ISR."""
     
     # Test on known good resumes
@@ -56,7 +57,7 @@ async def test_semantic_reconstruction():
             # Extract
             print("  [1/3] Extracting PDF...")
             extraction = PdfExtractionPipeline(store=store, render_page_images_enabled=False)
-            extraction_result = await extraction.run(test_pdf)
+            extraction_result = asyncio.run(extraction.run(test_pdf))
             document = extraction_result.raw_document
             
             pages_count = len(document.pages)
@@ -68,7 +69,7 @@ async def test_semantic_reconstruction():
             # Normalize
             print("  [2/3] Normalizing geometry...")
             normalizer = GeometryNormalizationStage()
-            document = await normalizer.run(document, context)
+            document = asyncio.run(normalizer.run(document, context))
             
             # Build semantic ISR
             print("  [3/3] Building semantic ISR with locality constraints...")
@@ -128,12 +129,14 @@ async def test_semantic_reconstruction():
     print('='*70)
     print("✓ Test complete")
     
-    return all_results
+    # Return results only if not running inside pytest
+    if "pytest" not in sys.modules:
+        return all_results
+
 
 
 if __name__ == "__main__":
-    import asyncio
-    result = asyncio.run(test_semantic_reconstruction())
+    result = test_semantic_reconstruction()
     if result:
         print("✓ Test complete")
     else:

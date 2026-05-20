@@ -1,0 +1,244 @@
+{
+  "document_id": "doc_242c8c78786c4f0dad70cfcfb1d335ce",
+  "pages": [
+    {
+      "index": 0,
+      "width": 595.2000122070312,
+      "height": 841.9199829101562,
+      "block_count": 7
+    },
+    {
+      "index": 1,
+      "width": 595.2000122070312,
+      "height": 841.9199829101562,
+      "block_count": 5
+    }
+  ],
+  "sections": [
+    {
+      "section_id": "section_0",
+      "label": "Unlabeled-0",
+      "blocks": [
+        {
+          "block_id": "block_647467c0eb2348fdb6525fa098ca0c04",
+          "text": "ROHAN SENGUPTA \nAddress: Flat 328 Block 2 Radiant Lakeview Apartment,  ",
+          "page": 0,
+          "block_type": "paragraph",
+          "bbox": {
+            "x0": 0.0605241893845386,
+            "y0": 0.043357239591628745,
+            "x1": 0.49717743171820217,
+            "y1": 0.07497699455495814
+          }
+        },
+        {
+          "block_id": "block_add8b34f1ee04f24b6061cc7e61a6d34",
+          "text": "",
+          "page": 0,
+          "block_type": "empty",
+          "bbox": {
+            "x0": 0.7859542644469094,
+            "y0": 0.04347201761459334,
+            "x1": 0.9391800882651198,
+            "y1": 0.17745149944356312
+          }
+        }
+      ],
+      "anchor": null,
+      "metadata": {
+        "start_y": 36.503326416015625,
+        "end_y": 149.39996337890625,
+        "pages": [
+          0
+        ],
+        "locality_bounded": true
+      }
+    },
+    {
+      "section_id": "section_1",
+      "label": "Unlabeled-1",
+      "blocks": [
+        {
+          "block_id": "block_6a6586a8965c4f89910ac6b23444ea51",
+          "text": "   Karnashree Layout, Medahalli Bangalore - 560049 \nEmail ID: rohansengupta22@gmail.com / rose22csaiml@cmrit.ac.in \nMobile No: +91 8861996370 \n \nLinkedIn: https://www.linkedin.com/in/rohansengupta1706/ \nGithub: https://github.com/supremeapollo \nLeetcode: https://leetcode.com/u/rose22csaiml/  \nCAREER OBJECTIVE \nAspiring Software Engineer with expertise in Java, Python, C, and JavaScript, skilled in software development, \nautomation, machine learning, and data science. Experienced in working with SQL databases, cloud technologies, and \nagile methodologies. Proficient in building secure, high-quality solutions and creating insightful data visualizations \nusing Power BI and Tableau to drive meaningful impact. \nEDUCATION QUALIFICATION \n\u25cf   Bachelor of Engineering \u2013 Computer science and Engineering (Artificial Intelligence & Machine Learning) \n     CMR Institute of Technology, Bengaluru \n     9.11, 2026 (Pursuing) \n\u25cf   12th \u2013 Science \n     Lake Montfort School, Bangalore \n     89.6%, 2022 \n\u25cf   10th Grade \n      Lake Montfort School, Bangalore \n      91.6%, 2020 \nTECHNICAL SKILLS \nLanguages: C, Java, Python, HTML, CSS, Javascript \nFrameworks: ReactJS, Bootstrap \nSoftware: Tableau, Power BI, SolidEdge, Microsoft Suite, Visual Studio Code, Git/GitHub \nDatabase: MySQL, MongoDB, Excel \nTechnical Concepts: Software Engineering and Project Management Principles, Agile Methodologies \nTechnologies & Domains: Machine Learning, Cloud Computing \nPROJECTS \n\u25cf Title: Mobile app for Indian Sign language(ISL) generator  \no Description: This is a Flutter-based mobile application that allows users to convert various languages to Indian ",
+          "page": 0,
+          "block_type": "paragraph",
+          "bbox": {
+            "x0": 0.0605241893845386,
+            "y0": 0.07756475144260008,
+            "x1": 0.9443966866688741,
+            "y1": 0.6178788963359985
+          }
+        }
+      ],
+      "anchor": null,
+      "metadata": {
+        "start_y": 65.30331420898438,
+        "end_y": 520.20458984375,
+        "pages": [
+          0
+        ],
+        "locality_bounded": true
+      }
+    },
+    {
+      "section_id": "section_2",
+      "label": "Unlabeled-2",
+      "blocks": [
+        {
+          "block_id": "block_007abcac94a34fc3be0efd989104269b",
+          "text": "Sign Language (ISL). The app utilizes a Flask backend for language translation and ISL video retrieval. Users \ncan input text or speech, which is then translated to English and subsequently converted to ISL. Relevant ISL \nvideos are fetched from a database and displayed to the user, enabling them to learn and practice ISL. \no Tech Stack: Flutter, Python, Flask, Tensorflow, Google cloud, Google speech-to-text API \no Link: https://gen-lang-client-0744723380.web.app/  \n\u25cf Title: ForecastX \u2013 Interactive stock prediction using LSTM \no Description: Engineered a dynamic LSTM-based stock prediction dashboard using Streamlit, enabling real-",
+          "page": 0,
+          "block_type": "paragraph",
+          "bbox": {
+            "x0": 0.0605241893845386,
+            "y0": 0.6204666849402897,
+            "x1": 0.9439683536002794,
+            "y1": 0.7376408916996405
+          }
+        },
+        {
+          "block_id": "block_d528094efed34e07840d024224014fc2",
+          "text": "time forecasting, interactive hyperparameter tuning, and time-series visualization for global and Indian tickers. \nLeveraged TensorFlow, scikit-learn, MinMaxScaler, and yfinance API to preprocess data, train deep learning \nmodels, and evaluate performance using MAE, RMSE, and R\u00b2 metrics. \nIntegrated sequence modelling, multi-step forecasting, and data pipeline automation, enhancing prediction \naccuracy and user engagement through a responsive UI/UX experience. \nTech Stack: Python, Streamlit, Tensorflow, pandas, numPy, scikit-learn  \no Link: https://stock-prediction-app-using-lstm-srcekst9mu5trhppbacbck.streamlit.app/  ",
+          "page": 0,
+          "block_type": "paragraph",
+          "bbox": {
+            "x0": 0.09076612424817394,
+            "y0": 0.7393972328727737,
+            "x1": 0.9441196083946719,
+            "y1": 0.8511552508598474
+          }
+        },
+        {
+          "block_id": "block_120e36f0c5d24d21ae16da38501c550d",
+          "text": "\u25cf Title: Medicine Recommendation System using Machine Learning \no Description: The project presents the development of an intelligent Medicine Recommendation System ",
+          "page": 0,
+          "block_type": "paragraph",
+          "bbox": {
+            "x0": 0.0605241893845386,
+            "y0": 0.8623964288285276,
+            "x1": 0.9436935313297901,
+            "y1": 0.8941949977298128
+          }
+        },
+        {
+          "block_id": "block_c478ff1fd46b466898f3db46ef4ee60a",
+          "text": "utilizing advanced machine learning algorithms to enhance healthcare accessibility and decision-making. This \nsystem is designed to provide users with a seamless and informative experience through an interactive website. \nUsers can input their symptoms, upon which the machine learning model predicts the likely disease, offering a ",
+          "page": 0,
+          "block_type": "paragraph",
+          "bbox": {
+            "x0": 0.12100806552091074,
+            "y0": 0.8970679099496542,
+            "x1": 0.9443130094402475,
+            "y1": 0.9460764039945724
+          }
+        }
+      ],
+      "anchor": null,
+      "metadata": {
+        "start_y": 522.38330078125,
+        "end_y": 796.5206298828125,
+        "pages": [
+          0
+        ],
+        "locality_bounded": true
+      }
+    },
+    {
+      "section_id": "section_3",
+      "label": "Unlabeled-3",
+      "blocks": [
+        {
+          "block_id": "block_0c073716674c4de9b6f022258b4f1d6f",
+          "text": "comprehensive description. Additionally, the system recommends appropriate precautions, medications, \nworkouts, and dietary plans tailored to the diagnosed condition. \no Tech Stack: Flask, HTML, CSS, Javascript, Pandas, Numpy, Scikit-learn, Pickle, JSON \no Github: https://github.com/supremeapollo/Medicine-Recommendation-System  \nINTERNSHIPS \nCompany Name: Bharat Intern  \nDuration: 2 Months \nDesignation: Web Development Intern \nResponsibilities:  \no Completed a web development internship at Bharat Intern, gaining practical industry experience. \no Developed projects such as a personal portfolio webpage and a Netflix homepage clone. \no Enhanced skills in responsive and user-friendly design using HTML5, CSS3, and Bootstrap. \no Gained valuable insights into modern web development techniques and best practices. \no Strengthened ability to build functional, visually appealing web applications. \nCO-CURRICULAR & EXTRA CURRICULAR ACTIVITIES \n\u25cf Hackathons:  \no Competitive Programming Hackathon- Organized by CMR Institute of Technology, 2024 \no Part of shortlisted teams for CMRIT\u2019s Internal Smart India Hackathon, 2024 \n\u25cf Online Courses & Certifications:  \no Python Programming (Udemy)  \no Java Programming (Udemy) \no C Programming (Udemy) \no Web Developer Bootcamp (Udemy) \no Foundations of Cybersecurity (Coursera) \n\u25cf Leadership Roles: \no Student Placement Coordinator - Department of Computer Science and Engineering (Artificial Intelligence and ",
+          "page": 1,
+          "block_type": "paragraph",
+          "bbox": {
+            "x0": 0.0605241893845386,
+            "y0": 0.04307218847127708,
+            "x1": 0.9443925848439415,
+            "y1": 0.4932827761485287
+          }
+        }
+      ],
+      "anchor": null,
+      "metadata": {
+        "start_y": 36.263336181640625,
+        "end_y": 415.30462646484375,
+        "pages": [
+          1
+        ],
+        "locality_bounded": true
+      }
+    },
+    {
+      "section_id": "section_4",
+      "label": "Unlabeled-4",
+      "blocks": [
+        {
+          "block_id": "block_da8b5927ea904bb9a0c5e85fe05f8506",
+          "text": "Machine Learning)  \no Vice President of Theatre Club (2023-24)  \no Senior Mentor of Theatre Club (2024-25) \no Lead Coordinator for Theatre Events at Cultura 2024 and Cultura 2025(Annual Techno-Cultural Fest of ",
+          "page": 1,
+          "block_type": "paragraph",
+          "bbox": {
+            "x0": 0.09076612424817394,
+            "y0": 0.49587056475282,
+            "x1": 0.9443304421962114,
+            "y1": 0.5622917167638695
+          }
+        },
+        {
+          "block_id": "block_800b65957ba640919cdb2dc7b58c0bdc",
+          "text": "CMRIT) \n\u25cf Cultural Activities:  \no Participated in and won numerous theatre events in college fests across Karnataka \nACHIEVEMENTS \n\uf0b7 \nFinalist of Internal Smart India Hackathon 2024 organized by CMR Institute of technology \n\uf0b7 \nWinner at Streetplay competition organized at the Annual Cultural Fest of BMS College of Engineering, Bangalore \n\uf0b7 \nWinner at Streetplay competition organized at the Cultural Fest of JSS Science and Technology University, Mysore \n\uf0b7 \nWinner at Mime competition organized at the Cultural Fest of Cambridge Institute of Technology, Bangalore \n\uf0b7 \nWinner at Mad ads competition organized at the Cultural Fest of CMR Institute of Technology, Bangalore \n\uf0b7 \nWinner at Mime competition organized at the Cultural Fest of CMR Institute of Technology, Bangalore \n\uf0b7 \nWinner at Cheat Code 2.0 \u2013 Prompt Engineering Competition organized by Mindspark Club of CMRIT \n\uf0b7 \nWinner of Monologue competition organized by Take a Bow Productions, Theatre Club of CMRIT \nPERSONAL DETAILS \nDate of Birth \n \n \n: 17th June 2004 \nGender  \n \n \n: Male \nNationality \n \n \n: Indian \nLinguistic Competency  \n: English, Hindi, Bengali, Kannada \nHobbies \n \n \n: Playing guitar and cricket \n ",
+          "page": 1,
+          "block_type": "paragraph",
+          "bbox": {
+            "x0": 0.0605241893845386,
+            "y0": 0.5651645564885124,
+            "x1": 0.9445228177855539,
+            "y1": 0.9018916679601018
+          }
+        },
+        {
+          "block_id": "block_010b5fa54f8444daa30501422e8195ca",
+          "text": " ",
+          "page": 1,
+          "block_type": "empty",
+          "bbox": {
+            "x0": 0.0605241893845386,
+            "y0": 0.9168757005301647,
+            "x1": 0.06471612628370457,
+            "y1": 0.9299886320279293
+          }
+        },
+        {
+          "block_id": "block_a0c65c65e87c4eb58917b5a7502abd36",
+          "text": " ",
+          "page": 1,
+          "block_type": "empty",
+          "bbox": {
+            "x0": 0.0605241893845386,
+            "y0": 0.9418512388378236,
+            "x1": 0.06516128324362472,
+            "y1": 0.9563671699114188
+          }
+        }
+      ],
+      "anchor": null,
+      "metadata": {
+        "start_y": 417.48333740234375,
+        "end_y": 805.1846313476562,
+        "pages": [
+          1
+        ],
+        "locality_bounded": true
+      }
+    }
+  ],
+  "metadata": {
+    "reconstruction_mode": "locality_bounded",
+    "max_heading_claim_distance": 150.0,
+    "max_section_span": 400.0,
+    "min_spacing_discontinuity": 40.0
+  }
+}

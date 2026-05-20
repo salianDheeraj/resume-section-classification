@@ -10,6 +10,8 @@ from backend.core.headings.pipeline import is_strong_section_anchor
 from backend.core.pipeline import PipelineContext
 from backend.core.sections.base import SectionBuilder
 from backend.core.sections.artifacts import save_sections_artifact
+from backend.core.sections.candidates import SectionCandidate, SectionCandidateResolver
+
 from backend.models import BoundingBox, Block, CandidateHeading, Document, ParseTrace, Region, Section, UnknownRegion, SectionType
 from backend.storage.artifacts import ArtifactStore
 from backend.core.validation import ValidationMode, FailureTaxonomy, assert_invariant
@@ -212,59 +214,88 @@ def reconstruct_sections(document: Document, context: PipelineContext | None = N
             unclassified_reason_codes=["UNCLASSIFIED_LOW_CONFIDENCE"],
         )
 
+    candidates: list[SectionCandidate] = []
+    
+    first_anchor_index = heading_anchors[0]["segment_index"] if heading_anchors else len(segments)
+    if first_anchor_index > 0:
+        leading_region_ids = [seg.region_id for seg in segments[:first_anchor_index] if seg.region_id is not None]
+        candidates.append(
+            SectionCandidate(
+                candidate_id="cand_unclass_lead",
+                heading_candidate_id=None,
+                title="Unclassified",
+                section_type=SectionType.UNKNOWN,
+                confidence=0.1,
+                region_ids=leading_region_ids,
+                start_region_index=0,
+                end_region_index=first_anchor_index,
+                reason_codes=["UNCLASSIFIED_LOW_CONFIDENCE"],
+                ambiguity_markers=[]
+            )
+        )
+        
+    for anchor_index, anchor in enumerate(heading_anchors):
+        heading = anchor["heading"]
+        start_index = anchor["segment_index"]
+        end_index = _compute_section_end(anchor_index, heading_anchors, segments)
+        span_region_ids = [seg.region_id for seg in segments[start_index:end_index] if seg.region_id is not None]
+        span_unknown_region_ids = [seg.unknown_region_id for seg in segments[start_index:end_index] if seg.unknown_region_id is not None]
+        confidence = _section_confidence(heading.score, len(span_region_ids), len(span_unknown_region_ids))
+        
+        candidates.append(
+            SectionCandidate(
+                candidate_id=f"cand_{heading.heading_id}",
+                heading_candidate_id=heading.heading_id,
+                title=heading.text,
+                section_type=heading.section_type,
+                confidence=confidence,
+                region_ids=span_region_ids,
+                start_region_index=start_index,
+                end_region_index=end_index,
+                reason_codes=list(dict.fromkeys((heading.reason_codes or ["EXACT_MATCH"]) + ["HIERARCHICAL_CONTAINER"])),
+                ambiguity_markers=[]
+            )
+        )
+        
+    resolved_candidates = SectionCandidateResolver().resolve(candidates)
+    
     sections: list[Section] = []
     unclassified_reason_codes: list[str] = []
     page_debug: list[dict[str, Any]] = []
-
-    first_anchor_index = heading_anchors[0]["segment_index"]
-    if first_anchor_index > 0:
-        leading = segments[:first_anchor_index]
-        sections.append(
-            _build_unclassified_section(
-                leading,
-                start_region_index=0,
-                end_region_index=first_anchor_index,
-                all_segments=segments,
-                page_lookup=page_lookup,
-                heading_by_region_id=heading_by_region_id,
+    
+    for cand in resolved_candidates:
+        if cand.heading_candidate_id is None:
+            section_segments = segments[cand.start_region_index:cand.end_region_index]
+            sections.append(
+                _build_unclassified_section(
+                    section_segments,
+                    start_region_index=cand.start_region_index,
+                    end_region_index=cand.end_region_index,
+                    all_segments=segments,
+                    page_lookup=page_lookup,
+                    heading_by_region_id=heading_by_region_id,
+                )
             )
-        )
-        unclassified_reason_codes.append("UNCLASSIFIED_LOW_CONFIDENCE")
-
-    for anchor_index, anchor in enumerate(heading_anchors):
-        start_index = anchor["segment_index"]
-        end_index = _compute_section_end(anchor_index, heading_anchors, segments)
-        section_segments = segments[start_index:end_index]
-        if not section_segments:
-            continue
-        sections.append(
-            _build_heading_section(
-                anchor["heading"],
-                section_segments,
-                block_order,
-                start_region_index=start_index,
-                end_region_index=end_index,
-                all_segments=segments,
-                page_lookup=page_lookup,
-                heading_by_region_id=heading_by_region_id,
+            unclassified_reason_codes.append("UNCLASSIFIED_LOW_CONFIDENCE")
+        else:
+            heading = next(h["heading"] for h in heading_anchors if h["heading"].heading_id == cand.heading_candidate_id)
+            section_segments = segments[cand.start_region_index:cand.end_region_index]
+            sections.append(
+                _build_heading_section(
+                    heading,
+                    section_segments,
+                    block_order,
+                    start_region_index=cand.start_region_index,
+                    end_region_index=cand.end_region_index,
+                    all_segments=segments,
+                    page_lookup=page_lookup,
+                    heading_by_region_id=heading_by_region_id,
+                )
             )
-        )
-
-    if not sections:
-        sections = [
-            _build_unclassified_section(
-                segments,
-                start_region_index=0,
-                end_region_index=len(segments),
-                all_segments=segments,
-                page_lookup=page_lookup,
-                heading_by_region_id=heading_by_region_id,
-            )
-        ]
-        unclassified_reason_codes.append("UNCLASSIFIED_LOW_CONFIDENCE")
 
     for order_index, section in enumerate(sections):
         section.order_index = order_index
+
 
     # Validate section ownership spans
     validation_issues = _validate_section_ownership_spans(sections, segments, context)

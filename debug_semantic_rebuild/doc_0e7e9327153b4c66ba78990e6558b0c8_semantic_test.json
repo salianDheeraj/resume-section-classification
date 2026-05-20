@@ -1,0 +1,229 @@
+{
+  "document_id": "doc_0e7e9327153b4c66ba78990e6558b0c8",
+  "pages": [
+    {
+      "index": 0,
+      "width": 612.0,
+      "height": 792.0,
+      "block_count": 15
+    }
+  ],
+  "sections": [
+    {
+      "section_id": "section_0",
+      "label": "Unlabeled-0",
+      "blocks": [
+        {
+          "block_id": "block_2d11da32771e42b9bd9d450180b249e8",
+          "text": "PERSONAL DETAILS",
+          "page": 0,
+          "block_type": "short_text",
+          "bbox": {
+            "x0": 0.029411764705882353,
+            "y0": 0.006249998555038915,
+            "x1": 0.2556993571761387,
+            "y1": 0.03053787982825077
+          }
+        },
+        {
+          "block_id": "block_db0cbe9c87fe4f129da950c053216cce",
+          "text": "Jane Doe",
+          "page": 0,
+          "block_type": "short_text",
+          "bbox": {
+            "x0": 0.029411764705882353,
+            "y0": 0.05577651418820776,
+            "x1": 0.10633987227296518,
+            "y1": 0.07485985033439868
+          }
+        },
+        {
+          "block_id": "block_f462aff36e1a4f74ac30d50bc7c393b5",
+          "text": "jane@example.com",
+          "page": 0,
+          "block_type": "short_text",
+          "bbox": {
+            "x0": 0.029411764705882353,
+            "y0": 0.10123106445929017,
+            "x1": 0.18849836611280255,
+            "y1": 0.12031439578894412
+          }
+        },
+        {
+          "block_id": "block_9b38c7ff6a464d628015014a5725ee54",
+          "text": "CAREER OBJECTIVE",
+          "page": 0,
+          "block_type": "short_text",
+          "bbox": {
+            "x0": 0.029411764705882353,
+            "y0": 0.14766413756091185,
+            "x1": 0.2582156860750485,
+            "y1": 0.17195202605892915
+          }
+        },
+        {
+          "block_id": "block_f98176a3f6324a809804cfc618e38519",
+          "text": "Seeking software role",
+          "page": 0,
+          "block_type": "short_text",
+          "bbox": {
+            "x0": 0.029411764705882353,
+            "y0": 0.19719066041888614,
+            "x1": 0.20223039115955627,
+            "y1": 0.2162739917485401
+          }
+        },
+        {
+          "block_id": "block_cfc6c2ae75cc480d89358a20c9407642",
+          "text": "Education Qualification",
+          "page": 0,
+          "block_type": "short_text",
+          "bbox": {
+            "x0": 0.029411764705882353,
+            "y0": 0.2537247436215179,
+            "x1": 0.26336275985817503,
+            "y1": 0.2780126321195352
+          }
+        },
+        {
+          "block_id": "block_9c75f11d573b4053949d29f3feb8c9e4",
+          "text": "B.E. Computer Science",
+          "page": 0,
+          "block_type": "short_text",
+          "bbox": {
+            "x0": 0.029411764705882353,
+            "y0": 0.3032512664794922,
+            "x1": 0.2162140241635391,
+            "y1": 0.32233459780914614
+          }
+        },
+        {
+          "block_id": "block_7e982709e254451b81d2bc8ae95e3f01",
+          "text": "TECHNICAL SKILLS",
+          "page": 0,
+          "block_type": "short_text",
+          "bbox": {
+            "x0": 0.029411764705882353,
+            "y0": 0.36231062147352433,
+            "x1": 0.24298038358002708,
+            "y1": 0.38659849070539376
+          }
+        },
+        {
+          "block_id": "block_f82b3d4a4be54c898d23a2a6a9fa1681",
+          "text": "Python, Java, SQL",
+          "page": 0,
+          "block_type": "short_text",
+          "bbox": {
+            "x0": 0.029411764705882353,
+            "y0": 0.41183710579920296,
+            "x1": 0.17927775663488052,
+            "y1": 0.43092045639500476
+          }
+        },
+        {
+          "block_id": "block_5e1e829965334d3baa5ded89fcd8f4e3",
+          "text": "PROJECTS",
+          "page": 0,
+          "block_type": "short_text",
+          "bbox": {
+            "x0": 0.029411764705882353,
+            "y0": 0.4759469851098879,
+            "x1": 0.1514313891043071,
+            "y1": 0.5002348543417574
+          }
+        }
+      ],
+      "anchor": null,
+      "metadata": {
+        "start_y": 4.94999885559082,
+        "end_y": 396.1860046386719,
+        "pages": [
+          0
+        ],
+        "locality_bounded": true
+      }
+    },
+    {
+      "section_id": "section_1",
+      "label": "Unlabeled-1",
+      "blocks": [
+        {
+          "block_id": "block_61fee27e426b42c3bee46534ae470061",
+          "text": "Resume parser",
+          "page": 0,
+          "block_type": "short_text",
+          "bbox": {
+            "x0": 0.029411764705882353,
+            "y0": 0.5254734694355666,
+            "x1": 0.15226308037252986,
+            "y1": 0.5445568200313684
+          }
+        },
+        {
+          "block_id": "block_fd09368554894009bf07c869bf784c85",
+          "text": "INTERNSHIPS",
+          "page": 0,
+          "block_type": "short_text",
+          "bbox": {
+            "x0": 0.029411764705882353,
+            "y0": 0.5895833487462516,
+            "x1": 0.18320587257933774,
+            "y1": 0.613871217978121
+          }
+        },
+        {
+          "block_id": "block_e80b62bfee564d30b4d3624256d5562c",
+          "text": "Software intern",
+          "page": 0,
+          "block_type": "short_text",
+          "bbox": {
+            "x0": 0.029411764705882353,
+            "y0": 0.6391098330719303,
+            "x1": 0.15028594521915212,
+            "y1": 0.658193183667732
+          }
+        },
+        {
+          "block_id": "block_d874f38431f94238a932c3b4a734542c",
+          "text": "ACHIEVEMENTS",
+          "page": 0,
+          "block_type": "short_text",
+          "bbox": {
+            "x0": 0.029411764705882353,
+            "y0": 0.7032197123826153,
+            "x1": 0.20990197175468495,
+            "y1": 0.7275075430821891
+          }
+        },
+        {
+          "block_id": "block_f9a59de5487a432486ee14e066d7a4b7",
+          "text": "Dean list",
+          "page": 0,
+          "block_type": "short_text",
+          "bbox": {
+            "x0": 0.029411764705882353,
+            "y0": 0.7527461967082939,
+            "x1": 0.0993300730886023,
+            "y1": 0.7718295473040957
+          }
+        }
+      ],
+      "anchor": null,
+      "metadata": {
+        "start_y": 416.17498779296875,
+        "end_y": 611.2890014648438,
+        "pages": [
+          0
+        ],
+        "locality_bounded": true
+      }
+    }
+  ],
+  "metadata": {
+    "reconstruction_mode": "locality_bounded",
+    "max_heading_claim_distance": 150.0,
+    "max_section_span": 400.0,
+    "min_spacing_discontinuity": 40.0
+  }
+}

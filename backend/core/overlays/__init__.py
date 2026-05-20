@@ -1,19 +1,29 @@
-"""Minimal overlay generation - deterministic bbox serialization only."""
+"""Overlay generation stage - integrates semantic visual debugging overlays."""
 
 from backend.models import Document
 from backend.core.pipeline import PipelineContext
+from backend.core.debugging.overlays import SemanticOverlayGenerator
 
 
 class OverlayGenerationStage:
-    """Minimal overlay generation stage - deterministic only."""
+    """Generates visual debugging overlay data for the document."""
     
     def __init__(self, store=None):
         self.store = store
     
     async def run(self, document: Document, context: PipelineContext) -> Document:
-        """Generate overlays from document geometry (minimal, deterministic)."""
-        # For minimal rebuild: overlays are generated on-demand by frontend
-        # No complex overlay logic - just validate geometry is stable
+        """Generate overlays and store in the document's metadata."""
+        generator = SemanticOverlayGenerator()
+        overlay = generator.generate(document)
+        
+        # Safe copy and update of metadata
+        document.metadata = dict(document.metadata or {})
+        document.metadata["semantic_overlay"] = {
+            "confidence_heatmap": overlay.confidence_heatmap,
+            "ambiguity_markers": overlay.ambiguity_markers,
+            "diagnostics": overlay.diagnostics
+        }
+        
         return document
 
 

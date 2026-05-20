@@ -1,0 +1,3272 @@
+{
+  "document": {
+    "candidate_headings": [],
+    "created_at": "2026-05-20T15:47:41.076769Z",
+    "document_id": "doc_d4524c0b85aa48acb9118065f65e81b7",
+    "fingerprint": "04e5b105f246af844b94c3f8a66c6bec840a7c6841859f1c492fd5a24ab2ee46",
+    "geometry_audit": null,
+    "layout_topology": null,
+    "metadata": {
+      "extracted_at": "2026-05-20T15:47:41.071541+00:00",
+      "extraction_index": {
+        "pages": [
+          {
+            "blocks": [
+              {
+                "bbox": [
+                  18.0,
+                  4.94999885559082,
+                  156.48800659179688,
+                  24.18600082397461
+                ],
+                "block_index": 0,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      4.94999885559082,
+                      156.48800659179688,
+                      24.18600082397461
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          4.94999885559082,
+                          156.48800659179688,
+                          24.18600082397461
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 14.0,
+                        "span_index": 0,
+                        "text": "PERSONAL DETAILS"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  44.17499923706055,
+                  65.08000183105469,
+                  59.28900146484375
+                ],
+                "block_index": 1,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      44.17499923706055,
+                      65.08000183105469,
+                      59.28900146484375
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          44.17499923706055,
+                          65.08000183105469,
+                          59.28900146484375
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 11.0,
+                        "span_index": 0,
+                        "text": "Jane Doe"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  80.17500305175781,
+                  115.36100006103516,
+                  95.28900146484375
+                ],
+                "block_index": 2,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      80.17500305175781,
+                      115.36100006103516,
+                      95.28900146484375
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          80.17500305175781,
+                          115.36100006103516,
+                          95.28900146484375
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 11.0,
+                        "span_index": 0,
+                        "text": "jane@example.com"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  116.94999694824219,
+                  158.0279998779297,
+                  136.18600463867188
+                ],
+                "block_index": 3,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      116.94999694824219,
+                      158.0279998779297,
+                      136.18600463867188
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          116.94999694824219,
+                          158.0279998779297,
+                          136.18600463867188
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 14.0,
+                        "span_index": 0,
+                        "text": "CAREER OBJECTIVE"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  156.1750030517578,
+                  123.76499938964844,
+                  171.28900146484375
+                ],
+                "block_index": 4,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      156.1750030517578,
+                      123.76499938964844,
+                      171.28900146484375
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          156.1750030517578,
+                          123.76499938964844,
+                          171.28900146484375
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 11.0,
+                        "span_index": 0,
+                        "text": "Seeking software role"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  200.9499969482422,
+                  161.17800903320312,
+                  220.18600463867188
+                ],
+                "block_index": 5,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      200.9499969482422,
+                      161.17800903320312,
+                      220.18600463867188
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          200.9499969482422,
+                          161.17800903320312,
+                          220.18600463867188
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 14.0,
+                        "span_index": 0,
+                        "text": "Education Qualification"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  240.1750030517578,
+                  132.32298278808594,
+                  255.28900146484375
+                ],
+                "block_index": 6,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      240.1750030517578,
+                      132.32298278808594,
+                      255.28900146484375
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          240.1750030517578,
+                          132.32298278808594,
+                          255.28900146484375
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 11.0,
+                        "span_index": 0,
+                        "text": "B.E. Computer Science"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  286.95001220703125,
+                  148.70399475097656,
+                  306.1860046386719
+                ],
+                "block_index": 7,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      286.95001220703125,
+                      148.70399475097656,
+                      306.1860046386719
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          286.95001220703125,
+                          148.70399475097656,
+                          306.1860046386719
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 14.0,
+                        "span_index": 0,
+                        "text": "TECHNICAL SKILLS"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  326.17498779296875,
+                  109.71798706054688,
+                  341.28900146484375
+                ],
+                "block_index": 8,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      326.17498779296875,
+                      109.71798706054688,
+                      341.28900146484375
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          326.17498779296875,
+                          109.71798706054688,
+                          341.28900146484375
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 11.0,
+                        "span_index": 0,
+                        "text": "Python, Java, SQL"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  376.95001220703125,
+                  92.67601013183594,
+                  396.1860046386719
+                ],
+                "block_index": 9,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      376.95001220703125,
+                      92.67601013183594,
+                      396.1860046386719
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          376.95001220703125,
+                          92.67601013183594,
+                          396.1860046386719
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 14.0,
+                        "span_index": 0,
+                        "text": "PROJECTS"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  416.17498779296875,
+                  93.18500518798828,
+                  431.28900146484375
+                ],
+                "block_index": 10,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      416.17498779296875,
+                      93.18500518798828,
+                      431.28900146484375
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          416.17498779296875,
+                          93.18500518798828,
+                          431.28900146484375
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 11.0,
+                        "span_index": 0,
+                        "text": "Resume parser"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  466.95001220703125,
+                  112.12199401855469,
+                  486.1860046386719
+                ],
+                "block_index": 11,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      466.95001220703125,
+                      112.12199401855469,
+                      486.1860046386719
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          466.95001220703125,
+                          112.12199401855469,
+                          486.1860046386719
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 14.0,
+                        "span_index": 0,
+                        "text": "INTERNSHIPS"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  506.17498779296875,
+                  91.9749984741211,
+                  521.2890014648438
+                ],
+                "block_index": 12,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      506.17498779296875,
+                      91.9749984741211,
+                      521.2890014648438
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          506.17498779296875,
+                          91.9749984741211,
+                          521.2890014648438
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 11.0,
+                        "span_index": 0,
+                        "text": "Software intern"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  556.9500122070312,
+                  128.4600067138672,
+                  576.1859741210938
+                ],
+                "block_index": 13,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      556.9500122070312,
+                      128.4600067138672,
+                      576.1859741210938
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          556.9500122070312,
+                          128.4600067138672,
+                          576.1859741210938
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 14.0,
+                        "span_index": 0,
+                        "text": "ACHIEVEMENTS"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  596.1749877929688,
+                  60.79000473022461,
+                  611.2890014648438
+                ],
+                "block_index": 14,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      596.1749877929688,
+                      60.79000473022461,
+                      611.2890014648438
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          596.1749877929688,
+                          60.79000473022461,
+                          611.2890014648438
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 11.0,
+                        "span_index": 0,
+                        "text": "Dean list"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              }
+            ],
+            "height": 792.0,
+            "page_index": 0,
+            "rotation": 0,
+            "width": 612.0
+          }
+        ]
+      },
+      "page_count": 1,
+      "parser_version": "0.1.0",
+      "preserves_raw_geometry": true,
+      "source_path": "/home/dheeraj/resume-section-classification/resume-debug.pdf",
+      "source_pdf_id": "/home/dheeraj/resume-section-classification/resume-debug.pdf"
+    },
+    "pages": [
+      {
+        "blocks": [
+          {
+            "bbox": {
+              "x0": 18.0,
+              "x1": 156.48800659179688,
+              "y0": 4.94999885559082,
+              "y1": 24.18600082397461
+            },
+            "block_id": "block_485747308b314db3bc228361458037ef",
+            "block_index": 0,
+            "block_type": "text",
+            "created_by_stage": "block_construction",
+            "lines": [
+              {
+                "bbox": {
+                  "x0": 18.0,
+                  "x1": 156.48800659179688,
+                  "y0": 4.94999885559082,
+                  "y1": 24.18600082397461
+                },
+                "created_by_stage": "line_assembly",
+                "line_id": "line_67758c81926042d59aaf5d7afeba29e4",
+                "line_index": 0,
+                "merge_reason": null,
+                "normalized_bbox": null,
+                "pymupdf_line_index": 0,
+                "raw_bbox": {
+                  "x0": 18.0,
+                  "x1": 156.48800659179688,
+                  "y0": 4.94999885559082,
+                  "y1": 24.18600082397461
+                },
+                "source_bbox_ranges": [],
+                "source_span_ids": [
+                  "span_710ebf73065a422c8cf5dc16f7f62e9f"
+                ],
+                "spans": [
+                  {
+                    "bbox": {
+                      "x0": 18.0,
+                      "x1": 156.48800659179688,
+                      "y0": 4.94999885559082,
+                      "y1": 24.18600082397461
+                    },
+                    "color": "#000000",
+                    "created_by_stage": "span_extraction",
+                    "flags": 0,
+                    "font_name": "Helvetica",
+                    "font_size": 14.0,
+                    "normalized_bbox": null,
+                    "pymupdf_span_index": 0,
+                    "raw_bbox": {
+                      "x0": 18.0,
+                      "x1": 156.48800659179688,
+                      "y0": 4.94999885559082,
+                      "y1": 24.18600082397461
+                    },
+                    "sequence_index": 0,
+                    "span_id": "span_710ebf73065a422c8cf5dc16f7f62e9f",
+                    "text": "PERSONAL DETAILS"
+                  }
+                ],
+                "text": "PERSONAL DETAILS"
+              }
+            ],
+            "merge_history": [],
+            "merge_operations": [],
+            "normalized_bbox": null,
+            "parent_block_ids": [],
+            "pymupdf_block_index": 0,
+            "pymupdf_block_size_bytes": 533,
+            "raw_bbox": {
+              "x0": 18.0,
+              "x1": 156.48800659179688,
+              "y0": 4.94999885559082,
+              "y1": 24.18600082397461
+            },
+            "source_line_ids": [
+              "line_67758c81926042d59aaf5d7afeba29e4"
+            ],
+            "source_span_ids": [
+              "span_710ebf73065a422c8cf5dc16f7f62e9f"
+            ],
+            "text": "PERSONAL DETAILS"
+          },
+          {
+            "bbox": {
+              "x0": 18.0,
+              "x1": 65.08000183105469,
+              "y0": 44.17499923706055,
+              "y1": 59.28900146484375
+            },
+            "block_id": "block_01a8e7c4d622423088f2cc687ac06477",
+            "block_index": 1,
+            "block_type": "text",
+            "created_by_stage": "block_construction",
+            "lines": [
+              {
+                "bbox": {
+                  "x0": 18.0,
+                  "x1": 65.08000183105469,
+                  "y0": 44.17499923706055,
+                  "y1": 59.28900146484375
+                },
+                "created_by_stage": "line_assembly",
+                "line_id": "line_053393cd255446ee8ccbd80f9f0ade26",
+                "line_index": 0,
+                "merge_reason": null,
+                "normalized_bbox": null,
+                "pymupdf_line_index": 0,
+                "raw_bbox": {
+                  "x0": 18.0,
+                  "x1": 65.08000183105469,
+                  "y0": 44.17499923706055,
+                  "y1": 59.28900146484375
+                },
+                "source_bbox_ranges": [],
+                "source_span_ids": [
+                  "span_b825c497d7454379b1ca0af5ff265f56"
+                ],
+                "spans": [
+                  {
+                    "bbox": {
+                      "x0": 18.0,
+                      "x1": 65.08000183105469,
+                      "y0": 44.17499923706055,
+                      "y1": 59.28900146484375
+                    },
+                    "color": "#000000",
+                    "created_by_stage": "span_extraction",
+                    "flags": 0,
+                    "font_name": "Helvetica",
+                    "font_size": 11.0,
+                    "normalized_bbox": null,
+                    "pymupdf_span_index": 0,
+                    "raw_bbox": {
+                      "x0": 18.0,
+                      "x1": 65.08000183105469,
+                      "y0": 44.17499923706055,
+                      "y1": 59.28900146484375
+                    },
+                    "sequence_index": 0,
+                    "span_id": "span_b825c497d7454379b1ca0af5ff265f56",
+                    "text": "Jane Doe"
+                  }
+                ],
+                "text": "Jane Doe"
+              }
+            ],
+            "merge_history": [],
+            "merge_operations": [],
+            "normalized_bbox": null,
+            "parent_block_ids": [],
+            "pymupdf_block_index": 1,
+            "pymupdf_block_size_bytes": 525,
+            "raw_bbox": {
+              "x0": 18.0,
+              "x1": 65.08000183105469,
+              "y0": 44.17499923706055,
+              "y1": 59.28900146484375
+            },
+            "source_line_ids": [
+              "line_053393cd255446ee8ccbd80f9f0ade26"
+            ],
+            "source_span_ids": [
+              "span_b825c497d7454379b1ca0af5ff265f56"
+            ],
+            "text": "Jane Doe"
+          },
+          {
+            "bbox": {
+              "x0": 18.0,
+              "x1": 115.36100006103516,
+              "y0": 80.17500305175781,
+              "y1": 95.28900146484375
+            },
+            "block_id": "block_e81bdf0c8c26439fbf25f2c23664476f",
+            "block_index": 2,
+            "block_type": "text",
+            "created_by_stage": "block_construction",
+            "lines": [
+              {
+                "bbox": {
+                  "x0": 18.0,
+                  "x1": 115.36100006103516,
+                  "y0": 80.17500305175781,
+                  "y1": 95.28900146484375
+                },
+                "created_by_stage": "line_assembly",
+                "line_id": "line_b981a95a39e7428bb319d256d2cfe314",
+                "line_index": 0,
+                "merge_reason": null,
+                "normalized_bbox": null,
+                "pymupdf_line_index": 0,
+                "raw_bbox": {
+                  "x0": 18.0,
+                  "x1": 115.36100006103516,
+                  "y0": 80.17500305175781,
+                  "y1": 95.28900146484375
+                },
+                "source_bbox_ranges": [],
+                "source_span_ids": [
+                  "span_94c2893493eb407e8bf1f92e1c7f0091"
+                ],
+                "spans": [
+                  {
+                    "bbox": {
+                      "x0": 18.0,
+                      "x1": 115.36100006103516,
+                      "y0": 80.17500305175781,
+                      "y1": 95.28900146484375
+                    },
+                    "color": "#000000",
+                    "created_by_stage": "span_extraction",
+                    "flags": 0,
+                    "font_name": "Helvetica",
+                    "font_size": 11.0,
+                    "normalized_bbox": null,
+                    "pymupdf_span_index": 0,
+                    "raw_bbox": {
+                      "x0": 18.0,
+                      "x1": 115.36100006103516,
+                      "y0": 80.17500305175781,
+                      "y1": 95.28900146484375
+                    },
+                    "sequence_index": 0,
+                    "span_id": "span_94c2893493eb407e8bf1f92e1c7f0091",
+                    "text": "jane@example.com"
+                  }
+                ],
+                "text": "jane@example.com"
+              }
+            ],
+            "merge_history": [],
+            "merge_operations": [],
+            "normalized_bbox": null,
+            "parent_block_ids": [],
+            "pymupdf_block_index": 2,
+            "pymupdf_block_size_bytes": 536,
+            "raw_bbox": {
+              "x0": 18.0,
+              "x1": 115.36100006103516,
+              "y0": 80.17500305175781,
+              "y1": 95.28900146484375
+            },
+            "source_line_ids": [
+              "line_b981a95a39e7428bb319d256d2cfe314"
+            ],
+            "source_span_ids": [
+              "span_94c2893493eb407e8bf1f92e1c7f0091"
+            ],
+            "text": "jane@example.com"
+          },
+          {
+            "bbox": {
+              "x0": 18.0,
+              "x1": 158.0279998779297,
+              "y0": 116.94999694824219,
+              "y1": 136.18600463867188
+            },
+            "block_id": "block_3ab9b47c07f9413b9304832ba076b396",
+            "block_index": 3,
+            "block_type": "text",
+            "created_by_stage": "block_construction",
+            "lines": [
+              {
+                "bbox": {
+                  "x0": 18.0,
+                  "x1": 158.0279998779297,
+                  "y0": 116.94999694824219,
+                  "y1": 136.18600463867188
+                },
+                "created_by_stage": "line_assembly",
+                "line_id": "line_1475042cfa9e403fa43319bcad96bc90",
+                "line_index": 0,
+                "merge_reason": null,
+                "normalized_bbox": null,
+                "pymupdf_line_index": 0,
+                "raw_bbox": {
+                  "x0": 18.0,
+                  "x1": 158.0279998779297,
+                  "y0": 116.94999694824219,
+                  "y1": 136.18600463867188
+                },
+                "source_bbox_ranges": [],
+                "source_span_ids": [
+                  "span_b3a5403a26b54efd881e9414ae058b5e"
+                ],
+                "spans": [
+                  {
+                    "bbox": {
+                      "x0": 18.0,
+                      "x1": 158.0279998779297,
+                      "y0": 116.94999694824219,
+                      "y1": 136.18600463867188
+                    },
+                    "color": "#000000",
+                    "created_by_stage": "span_extraction",
+                    "flags": 0,
+                    "font_name": "Helvetica",
+                    "font_size": 14.0,
+                    "normalized_bbox": null,
+                    "pymupdf_span_index": 0,
+                    "raw_bbox": {
+                      "x0": 18.0,
+                      "x1": 158.0279998779297,
+                      "y0": 116.94999694824219,
+                      "y1": 136.18600463867188
+                    },
+                    "sequence_index": 0,
+                    "span_id": "span_b3a5403a26b54efd881e9414ae058b5e",
+                    "text": "CAREER OBJECTIVE"
+                  }
+                ],
+                "text": "CAREER OBJECTIVE"
+              }
+            ],
+            "merge_history": [],
+            "merge_operations": [],
+            "normalized_bbox": null,
+            "parent_block_ids": [],
+            "pymupdf_block_index": 3,
+            "pymupdf_block_size_bytes": 540,
+            "raw_bbox": {
+              "x0": 18.0,
+              "x1": 158.0279998779297,
+              "y0": 116.94999694824219,
+              "y1": 136.18600463867188
+            },
+            "source_line_ids": [
+              "line_1475042cfa9e403fa43319bcad96bc90"
+            ],
+            "source_span_ids": [
+              "span_b3a5403a26b54efd881e9414ae058b5e"
+            ],
+            "text": "CAREER OBJECTIVE"
+          },
+          {
+            "bbox": {
+              "x0": 18.0,
+              "x1": 123.76499938964844,
+              "y0": 156.1750030517578,
+              "y1": 171.28900146484375
+            },
+            "block_id": "block_4a727f42f8b84bd1800aa6270c2fcbcb",
+            "block_index": 4,
+            "block_type": "text",
+            "created_by_stage": "block_construction",
+            "lines": [
+              {
+                "bbox": {
+                  "x0": 18.0,
+                  "x1": 123.76499938964844,
+                  "y0": 156.1750030517578,
+                  "y1": 171.28900146484375
+                },
+                "created_by_stage": "line_assembly",
+                "line_id": "line_89b403df162b46b6bc1b3a4876d388c4",
+                "line_index": 0,
+                "merge_reason": null,
+                "normalized_bbox": null,
+                "pymupdf_line_index": 0,
+                "raw_bbox": {
+                  "x0": 18.0,
+                  "x1": 123.76499938964844,
+                  "y0": 156.1750030517578,
+                  "y1": 171.28900146484375
+                },
+                "source_bbox_ranges": [],
+                "source_span_ids": [
+                  "span_95e00a74897948e690ed034ea20d3308"
+                ],
+                "spans": [
+                  {
+                    "bbox": {
+                      "x0": 18.0,
+                      "x1": 123.76499938964844,
+                      "y0": 156.1750030517578,
+                      "y1": 171.28900146484375
+                    },
+                    "color": "#000000",
+                    "created_by_stage": "span_extraction",
+                    "flags": 0,
+                    "font_name": "Helvetica",
+                    "font_size": 11.0,
+                    "normalized_bbox": null,
+                    "pymupdf_span_index": 0,
+                    "raw_bbox": {
+                      "x0": 18.0,
+                      "x1": 123.76499938964844,
+                      "y0": 156.1750030517578,
+                      "y1": 171.28900146484375
+                    },
+                    "sequence_index": 0,
+                    "span_id": "span_95e00a74897948e690ed034ea20d3308",
+                    "text": "Seeking software role"
+                  }
+                ],
+                "text": "Seeking software role"
+              }
+            ],
+            "merge_history": [],
+            "merge_operations": [],
+            "normalized_bbox": null,
+            "parent_block_ids": [],
+            "pymupdf_block_index": 4,
+            "pymupdf_block_size_bytes": 545,
+            "raw_bbox": {
+              "x0": 18.0,
+              "x1": 123.76499938964844,
+              "y0": 156.1750030517578,
+              "y1": 171.28900146484375
+            },
+            "source_line_ids": [
+              "line_89b403df162b46b6bc1b3a4876d388c4"
+            ],
+            "source_span_ids": [
+              "span_95e00a74897948e690ed034ea20d3308"
+            ],
+            "text": "Seeking software role"
+          },
+          {
+            "bbox": {
+              "x0": 18.0,
+              "x1": 161.17800903320312,
+              "y0": 200.9499969482422,
+              "y1": 220.18600463867188
+            },
+            "block_id": "block_451e25afa4fe43bf8b6ec5d527a567af",
+            "block_index": 5,
+            "block_type": "text",
+            "created_by_stage": "block_construction",
+            "lines": [
+              {
+                "bbox": {
+                  "x0": 18.0,
+                  "x1": 161.17800903320312,
+                  "y0": 200.9499969482422,
+                  "y1": 220.18600463867188
+                },
+                "created_by_stage": "line_assembly",
+                "line_id": "line_43e127eee8ae48398380459596a10dbd",
+                "line_index": 0,
+                "merge_reason": null,
+                "normalized_bbox": null,
+                "pymupdf_line_index": 0,
+                "raw_bbox": {
+                  "x0": 18.0,
+                  "x1": 161.17800903320312,
+                  "y0": 200.9499969482422,
+                  "y1": 220.18600463867188
+                },
+                "source_bbox_ranges": [],
+                "source_span_ids": [
+                  "span_895b46916ad24a619e7625574e73281b"
+                ],
+                "spans": [
+                  {
+                    "bbox": {
+                      "x0": 18.0,
+                      "x1": 161.17800903320312,
+                      "y0": 200.9499969482422,
+                      "y1": 220.18600463867188
+                    },
+                    "color": "#000000",
+                    "created_by_stage": "span_extraction",
+                    "flags": 0,
+                    "font_name": "Helvetica",
+                    "font_size": 14.0,
+                    "normalized_bbox": null,
+                    "pymupdf_span_index": 0,
+                    "raw_bbox": {
+                      "x0": 18.0,
+                      "x1": 161.17800903320312,
+                      "y0": 200.9499969482422,
+                      "y1": 220.18600463867188
+                    },
+                    "sequence_index": 0,
+                    "span_id": "span_895b46916ad24a619e7625574e73281b",
+                    "text": "Education Qualification"
+                  }
+                ],
+                "text": "Education Qualification"
+              }
+            ],
+            "merge_history": [],
+            "merge_operations": [],
+            "normalized_bbox": null,
+            "parent_block_ids": [],
+            "pymupdf_block_index": 5,
+            "pymupdf_block_size_bytes": 547,
+            "raw_bbox": {
+              "x0": 18.0,
+              "x1": 161.17800903320312,
+              "y0": 200.9499969482422,
+              "y1": 220.18600463867188
+            },
+            "source_line_ids": [
+              "line_43e127eee8ae48398380459596a10dbd"
+            ],
+            "source_span_ids": [
+              "span_895b46916ad24a619e7625574e73281b"
+            ],
+            "text": "Education Qualification"
+          },
+          {
+            "bbox": {
+              "x0": 18.0,
+              "x1": 132.32298278808594,
+              "y0": 240.1750030517578,
+              "y1": 255.28900146484375
+            },
+            "block_id": "block_2742dc2cf4f848e4bae166031dc33eb8",
+            "block_index": 6,
+            "block_type": "text",
+            "created_by_stage": "block_construction",
+            "lines": [
+              {
+                "bbox": {
+                  "x0": 18.0,
+                  "x1": 132.32298278808594,
+                  "y0": 240.1750030517578,
+                  "y1": 255.28900146484375
+                },
+                "created_by_stage": "line_assembly",
+                "line_id": "line_c11427e2501f469a9e92f406931f4f45",
+                "line_index": 0,
+                "merge_reason": null,
+                "normalized_bbox": null,
+                "pymupdf_line_index": 0,
+                "raw_bbox": {
+                  "x0": 18.0,
+                  "x1": 132.32298278808594,
+                  "y0": 240.1750030517578,
+                  "y1": 255.28900146484375
+                },
+                "source_bbox_ranges": [],
+                "source_span_ids": [
+                  "span_69f17205ac764cb3b1bf3f80d41bcc2c"
+                ],
+                "spans": [
+                  {
+                    "bbox": {
+                      "x0": 18.0,
+                      "x1": 132.32298278808594,
+                      "y0": 240.1750030517578,
+                      "y1": 255.28900146484375
+                    },
+                    "color": "#000000",
+                    "created_by_stage": "span_extraction",
+                    "flags": 0,
+                    "font_name": "Helvetica",
+                    "font_size": 11.0,
+                    "normalized_bbox": null,
+                    "pymupdf_span_index": 0,
+                    "raw_bbox": {
+                      "x0": 18.0,
+                      "x1": 132.32298278808594,
+                      "y0": 240.1750030517578,
+                      "y1": 255.28900146484375
+                    },
+                    "sequence_index": 0,
+                    "span_id": "span_69f17205ac764cb3b1bf3f80d41bcc2c",
+                    "text": "B.E. Computer Science"
+                  }
+                ],
+                "text": "B.E. Computer Science"
+              }
+            ],
+            "merge_history": [],
+            "merge_operations": [],
+            "normalized_bbox": null,
+            "parent_block_ids": [],
+            "pymupdf_block_index": 6,
+            "pymupdf_block_size_bytes": 545,
+            "raw_bbox": {
+              "x0": 18.0,
+              "x1": 132.32298278808594,
+              "y0": 240.1750030517578,
+              "y1": 255.28900146484375
+            },
+            "source_line_ids": [
+              "line_c11427e2501f469a9e92f406931f4f45"
+            ],
+            "source_span_ids": [
+              "span_69f17205ac764cb3b1bf3f80d41bcc2c"
+            ],
+            "text": "B.E. Computer Science"
+          },
+          {
+            "bbox": {
+              "x0": 18.0,
+              "x1": 148.70399475097656,
+              "y0": 286.95001220703125,
+              "y1": 306.1860046386719
+            },
+            "block_id": "block_34260585a8ad420aad1332712eea469e",
+            "block_index": 7,
+            "block_type": "text",
+            "created_by_stage": "block_construction",
+            "lines": [
+              {
+                "bbox": {
+                  "x0": 18.0,
+                  "x1": 148.70399475097656,
+                  "y0": 286.95001220703125,
+                  "y1": 306.1860046386719
+                },
+                "created_by_stage": "line_assembly",
+                "line_id": "line_a03e358946e44f17aae3bad72f44c7b4",
+                "line_index": 0,
+                "merge_reason": null,
+                "normalized_bbox": null,
+                "pymupdf_line_index": 0,
+                "raw_bbox": {
+                  "x0": 18.0,
+                  "x1": 148.70399475097656,
+                  "y0": 286.95001220703125,
+                  "y1": 306.1860046386719
+                },
+                "source_bbox_ranges": [],
+                "source_span_ids": [
+                  "span_7435c16d5d8c4c429c657f58b0a9216a"
+                ],
+                "spans": [
+                  {
+                    "bbox": {
+                      "x0": 18.0,
+                      "x1": 148.70399475097656,
+                      "y0": 286.95001220703125,
+                      "y1": 306.1860046386719
+                    },
+                    "color": "#000000",
+                    "created_by_stage": "span_extraction",
+                    "flags": 0,
+                    "font_name": "Helvetica",
+                    "font_size": 14.0,
+                    "normalized_bbox": null,
+                    "pymupdf_span_index": 0,
+                    "raw_bbox": {
+                      "x0": 18.0,
+                      "x1": 148.70399475097656,
+                      "y0": 286.95001220703125,
+                      "y1": 306.1860046386719
+                    },
+                    "sequence_index": 0,
+                    "span_id": "span_7435c16d5d8c4c429c657f58b0a9216a",
+                    "text": "TECHNICAL SKILLS"
+                  }
+                ],
+                "text": "TECHNICAL SKILLS"
+              }
+            ],
+            "merge_history": [],
+            "merge_operations": [],
+            "normalized_bbox": null,
+            "parent_block_ids": [],
+            "pymupdf_block_index": 7,
+            "pymupdf_block_size_bytes": 540,
+            "raw_bbox": {
+              "x0": 18.0,
+              "x1": 148.70399475097656,
+              "y0": 286.95001220703125,
+              "y1": 306.1860046386719
+            },
+            "source_line_ids": [
+              "line_a03e358946e44f17aae3bad72f44c7b4"
+            ],
+            "source_span_ids": [
+              "span_7435c16d5d8c4c429c657f58b0a9216a"
+            ],
+            "text": "TECHNICAL SKILLS"
+          },
+          {
+            "bbox": {
+              "x0": 18.0,
+              "x1": 109.71798706054688,
+              "y0": 326.17498779296875,
+              "y1": 341.28900146484375
+            },
+            "block_id": "block_a1b248a8ed6245759964c875510e54e2",
+            "block_index": 8,
+            "block_type": "text",
+            "created_by_stage": "block_construction",
+            "lines": [
+              {
+                "bbox": {
+                  "x0": 18.0,
+                  "x1": 109.71798706054688,
+                  "y0": 326.17498779296875,
+                  "y1": 341.28900146484375
+                },
+                "created_by_stage": "line_assembly",
+                "line_id": "line_5c37ab0ae01e4c31bd6c0ca62d15a839",
+                "line_index": 0,
+                "merge_reason": null,
+                "normalized_bbox": null,
+                "pymupdf_line_index": 0,
+                "raw_bbox": {
+                  "x0": 18.0,
+                  "x1": 109.71798706054688,
+                  "y0": 326.17498779296875,
+                  "y1": 341.28900146484375
+                },
+                "source_bbox_ranges": [],
+                "source_span_ids": [
+                  "span_2f7e5364ca1b4a3fa24f505a081ad8ad"
+                ],
+                "spans": [
+                  {
+                    "bbox": {
+                      "x0": 18.0,
+                      "x1": 109.71798706054688,
+                      "y0": 326.17498779296875,
+                      "y1": 341.28900146484375
+                    },
+                    "color": "#000000",
+                    "created_by_stage": "span_extraction",
+                    "flags": 0,
+                    "font_name": "Helvetica",
+                    "font_size": 11.0,
+                    "normalized_bbox": null,
+                    "pymupdf_span_index": 0,
+                    "raw_bbox": {
+                      "x0": 18.0,
+                      "x1": 109.71798706054688,
+                      "y0": 326.17498779296875,
+                      "y1": 341.28900146484375
+                    },
+                    "sequence_index": 0,
+                    "span_id": "span_2f7e5364ca1b4a3fa24f505a081ad8ad",
+                    "text": "Python, Java, SQL"
+                  }
+                ],
+                "text": "Python, Java, SQL"
+              }
+            ],
+            "merge_history": [],
+            "merge_operations": [],
+            "normalized_bbox": null,
+            "parent_block_ids": [],
+            "pymupdf_block_index": 8,
+            "pymupdf_block_size_bytes": 544,
+            "raw_bbox": {
+              "x0": 18.0,
+              "x1": 109.71798706054688,
+              "y0": 326.17498779296875,
+              "y1": 341.28900146484375
+            },
+            "source_line_ids": [
+              "line_5c37ab0ae01e4c31bd6c0ca62d15a839"
+            ],
+            "source_span_ids": [
+              "span_2f7e5364ca1b4a3fa24f505a081ad8ad"
+            ],
+            "text": "Python, Java, SQL"
+          },
+          {
+            "bbox": {
+              "x0": 18.0,
+              "x1": 92.67601013183594,
+              "y0": 376.95001220703125,
+              "y1": 396.1860046386719
+            },
+            "block_id": "block_1a7f18dbe0e747c3a638fcef36b3287b",
+            "block_index": 9,
+            "block_type": "text",
+            "created_by_stage": "block_construction",
+            "lines": [
+              {
+                "bbox": {
+                  "x0": 18.0,
+                  "x1": 92.67601013183594,
+                  "y0": 376.95001220703125,
+                  "y1": 396.1860046386719
+                },
+                "created_by_stage": "line_assembly",
+                "line_id": "line_f349d5f9b28549aab3dff3d5f1ba3ff9",
+                "line_index": 0,
+                "merge_reason": null,
+                "normalized_bbox": null,
+                "pymupdf_line_index": 0,
+                "raw_bbox": {
+                  "x0": 18.0,
+                  "x1": 92.67601013183594,
+                  "y0": 376.95001220703125,
+                  "y1": 396.1860046386719
+                },
+                "source_bbox_ranges": [],
+                "source_span_ids": [
+                  "span_ef196e6daab642128dd836076277b04d"
+                ],
+                "spans": [
+                  {
+                    "bbox": {
+                      "x0": 18.0,
+                      "x1": 92.67601013183594,
+                      "y0": 376.95001220703125,
+                      "y1": 396.1860046386719
+                    },
+                    "color": "#000000",
+                    "created_by_stage": "span_extraction",
+                    "flags": 0,
+                    "font_name": "Helvetica",
+                    "font_size": 14.0,
+                    "normalized_bbox": null,
+                    "pymupdf_span_index": 0,
+                    "raw_bbox": {
+                      "x0": 18.0,
+                      "x1": 92.67601013183594,
+                      "y0": 376.95001220703125,
+                      "y1": 396.1860046386719
+                    },
+                    "sequence_index": 0,
+                    "span_id": "span_ef196e6daab642128dd836076277b04d",
+                    "text": "PROJECTS"
+                  }
+                ],
+                "text": "PROJECTS"
+              }
+            ],
+            "merge_history": [],
+            "merge_operations": [],
+            "normalized_bbox": null,
+            "parent_block_ids": [],
+            "pymupdf_block_index": 9,
+            "pymupdf_block_size_bytes": 529,
+            "raw_bbox": {
+              "x0": 18.0,
+              "x1": 92.67601013183594,
+              "y0": 376.95001220703125,
+              "y1": 396.1860046386719
+            },
+            "source_line_ids": [
+              "line_f349d5f9b28549aab3dff3d5f1ba3ff9"
+            ],
+            "source_span_ids": [
+              "span_ef196e6daab642128dd836076277b04d"
+            ],
+            "text": "PROJECTS"
+          },
+          {
+            "bbox": {
+              "x0": 18.0,
+              "x1": 93.18500518798828,
+              "y0": 416.17498779296875,
+              "y1": 431.28900146484375
+            },
+            "block_id": "block_896e1700fd1a47bdad09ec7888e20d2a",
+            "block_index": 10,
+            "block_type": "text",
+            "created_by_stage": "block_construction",
+            "lines": [
+              {
+                "bbox": {
+                  "x0": 18.0,
+                  "x1": 93.18500518798828,
+                  "y0": 416.17498779296875,
+                  "y1": 431.28900146484375
+                },
+                "created_by_stage": "line_assembly",
+                "line_id": "line_b2a37f92860f4b809d3fefe42f6d8e57",
+                "line_index": 0,
+                "merge_reason": null,
+                "normalized_bbox": null,
+                "pymupdf_line_index": 0,
+                "raw_bbox": {
+                  "x0": 18.0,
+                  "x1": 93.18500518798828,
+                  "y0": 416.17498779296875,
+                  "y1": 431.28900146484375
+                },
+                "source_bbox_ranges": [],
+                "source_span_ids": [
+                  "span_9e9a92f0de3b43a489328705e8be75cf"
+                ],
+                "spans": [
+                  {
+                    "bbox": {
+                      "x0": 18.0,
+                      "x1": 93.18500518798828,
+                      "y0": 416.17498779296875,
+                      "y1": 431.28900146484375
+                    },
+                    "color": "#000000",
+                    "created_by_stage": "span_extraction",
+                    "flags": 0,
+                    "font_name": "Helvetica",
+                    "font_size": 11.0,
+                    "normalized_bbox": null,
+                    "pymupdf_span_index": 0,
+                    "raw_bbox": {
+                      "x0": 18.0,
+                      "x1": 93.18500518798828,
+                      "y0": 416.17498779296875,
+                      "y1": 431.28900146484375
+                    },
+                    "sequence_index": 0,
+                    "span_id": "span_9e9a92f0de3b43a489328705e8be75cf",
+                    "text": "Resume parser"
+                  }
+                ],
+                "text": "Resume parser"
+              }
+            ],
+            "merge_history": [],
+            "merge_operations": [],
+            "normalized_bbox": null,
+            "parent_block_ids": [],
+            "pymupdf_block_index": 10,
+            "pymupdf_block_size_bytes": 538,
+            "raw_bbox": {
+              "x0": 18.0,
+              "x1": 93.18500518798828,
+              "y0": 416.17498779296875,
+              "y1": 431.28900146484375
+            },
+            "source_line_ids": [
+              "line_b2a37f92860f4b809d3fefe42f6d8e57"
+            ],
+            "source_span_ids": [
+              "span_9e9a92f0de3b43a489328705e8be75cf"
+            ],
+            "text": "Resume parser"
+          },
+          {
+            "bbox": {
+              "x0": 18.0,
+              "x1": 112.12199401855469,
+              "y0": 466.95001220703125,
+              "y1": 486.1860046386719
+            },
+            "block_id": "block_04c164235165451c9377788eb0980e7e",
+            "block_index": 11,
+            "block_type": "text",
+            "created_by_stage": "block_construction",
+            "lines": [
+              {
+                "bbox": {
+                  "x0": 18.0,
+                  "x1": 112.12199401855469,
+                  "y0": 466.95001220703125,
+                  "y1": 486.1860046386719
+                },
+                "created_by_stage": "line_assembly",
+                "line_id": "line_09aa2b96c26d4ac2b7167cc9c3e84aff",
+                "line_index": 0,
+                "merge_reason": null,
+                "normalized_bbox": null,
+                "pymupdf_line_index": 0,
+                "raw_bbox": {
+                  "x0": 18.0,
+                  "x1": 112.12199401855469,
+                  "y0": 466.95001220703125,
+                  "y1": 486.1860046386719
+                },
+                "source_bbox_ranges": [],
+                "source_span_ids": [
+                  "span_02ffcdefe4314e148297fa498e7d4419"
+                ],
+                "spans": [
+                  {
+                    "bbox": {
+                      "x0": 18.0,
+                      "x1": 112.12199401855469,
+                      "y0": 466.95001220703125,
+                      "y1": 486.1860046386719
+                    },
+                    "color": "#000000",
+                    "created_by_stage": "span_extraction",
+                    "flags": 0,
+                    "font_name": "Helvetica",
+                    "font_size": 14.0,
+                    "normalized_bbox": null,
+                    "pymupdf_span_index": 0,
+                    "raw_bbox": {
+                      "x0": 18.0,
+                      "x1": 112.12199401855469,
+                      "y0": 466.95001220703125,
+                      "y1": 486.1860046386719
+                    },
+                    "sequence_index": 0,
+                    "span_id": "span_02ffcdefe4314e148297fa498e7d4419",
+                    "text": "INTERNSHIPS"
+                  }
+                ],
+                "text": "INTERNSHIPS"
+              }
+            ],
+            "merge_history": [],
+            "merge_operations": [],
+            "normalized_bbox": null,
+            "parent_block_ids": [],
+            "pymupdf_block_index": 11,
+            "pymupdf_block_size_bytes": 536,
+            "raw_bbox": {
+              "x0": 18.0,
+              "x1": 112.12199401855469,
+              "y0": 466.95001220703125,
+              "y1": 486.1860046386719
+            },
+            "source_line_ids": [
+              "line_09aa2b96c26d4ac2b7167cc9c3e84aff"
+            ],
+            "source_span_ids": [
+              "span_02ffcdefe4314e148297fa498e7d4419"
+            ],
+            "text": "INTERNSHIPS"
+          },
+          {
+            "bbox": {
+              "x0": 18.0,
+              "x1": 91.9749984741211,
+              "y0": 506.17498779296875,
+              "y1": 521.2890014648438
+            },
+            "block_id": "block_0aab378b8a7c4f09a60fc846ee3234a8",
+            "block_index": 12,
+            "block_type": "text",
+            "created_by_stage": "block_construction",
+            "lines": [
+              {
+                "bbox": {
+                  "x0": 18.0,
+                  "x1": 91.9749984741211,
+                  "y0": 506.17498779296875,
+                  "y1": 521.2890014648438
+                },
+                "created_by_stage": "line_assembly",
+                "line_id": "line_f44e103148fb4cc3a6dad2b3882327ac",
+                "line_index": 0,
+                "merge_reason": null,
+                "normalized_bbox": null,
+                "pymupdf_line_index": 0,
+                "raw_bbox": {
+                  "x0": 18.0,
+                  "x1": 91.9749984741211,
+                  "y0": 506.17498779296875,
+                  "y1": 521.2890014648438
+                },
+                "source_bbox_ranges": [],
+                "source_span_ids": [
+                  "span_d57accae9c6c48b3a49fb0d530480da5"
+                ],
+                "spans": [
+                  {
+                    "bbox": {
+                      "x0": 18.0,
+                      "x1": 91.9749984741211,
+                      "y0": 506.17498779296875,
+                      "y1": 521.2890014648438
+                    },
+                    "color": "#000000",
+                    "created_by_stage": "span_extraction",
+                    "flags": 0,
+                    "font_name": "Helvetica",
+                    "font_size": 11.0,
+                    "normalized_bbox": null,
+                    "pymupdf_span_index": 0,
+                    "raw_bbox": {
+                      "x0": 18.0,
+                      "x1": 91.9749984741211,
+                      "y0": 506.17498779296875,
+                      "y1": 521.2890014648438
+                    },
+                    "sequence_index": 0,
+                    "span_id": "span_d57accae9c6c48b3a49fb0d530480da5",
+                    "text": "Software intern"
+                  }
+                ],
+                "text": "Software intern"
+              }
+            ],
+            "merge_history": [],
+            "merge_operations": [],
+            "normalized_bbox": null,
+            "parent_block_ids": [],
+            "pymupdf_block_index": 12,
+            "pymupdf_block_size_bytes": 534,
+            "raw_bbox": {
+              "x0": 18.0,
+              "x1": 91.9749984741211,
+              "y0": 506.17498779296875,
+              "y1": 521.2890014648438
+            },
+            "source_line_ids": [
+              "line_f44e103148fb4cc3a6dad2b3882327ac"
+            ],
+            "source_span_ids": [
+              "span_d57accae9c6c48b3a49fb0d530480da5"
+            ],
+            "text": "Software intern"
+          },
+          {
+            "bbox": {
+              "x0": 18.0,
+              "x1": 128.4600067138672,
+              "y0": 556.9500122070312,
+              "y1": 576.1859741210938
+            },
+            "block_id": "block_8dc1327ddcec40c7823a80334ce6d5cc",
+            "block_index": 13,
+            "block_type": "text",
+            "created_by_stage": "block_construction",
+            "lines": [
+              {
+                "bbox": {
+                  "x0": 18.0,
+                  "x1": 128.4600067138672,
+                  "y0": 556.9500122070312,
+                  "y1": 576.1859741210938
+                },
+                "created_by_stage": "line_assembly",
+                "line_id": "line_14e103901459489c86236263040ad53e",
+                "line_index": 0,
+                "merge_reason": null,
+                "normalized_bbox": null,
+                "pymupdf_line_index": 0,
+                "raw_bbox": {
+                  "x0": 18.0,
+                  "x1": 128.4600067138672,
+                  "y0": 556.9500122070312,
+                  "y1": 576.1859741210938
+                },
+                "source_bbox_ranges": [],
+                "source_span_ids": [
+                  "span_437a847e12414e70b91331529b0f55ac"
+                ],
+                "spans": [
+                  {
+                    "bbox": {
+                      "x0": 18.0,
+                      "x1": 128.4600067138672,
+                      "y0": 556.9500122070312,
+                      "y1": 576.1859741210938
+                    },
+                    "color": "#000000",
+                    "created_by_stage": "span_extraction",
+                    "flags": 0,
+                    "font_name": "Helvetica",
+                    "font_size": 14.0,
+                    "normalized_bbox": null,
+                    "pymupdf_span_index": 0,
+                    "raw_bbox": {
+                      "x0": 18.0,
+                      "x1": 128.4600067138672,
+                      "y0": 556.9500122070312,
+                      "y1": 576.1859741210938
+                    },
+                    "sequence_index": 0,
+                    "span_id": "span_437a847e12414e70b91331529b0f55ac",
+                    "text": "ACHIEVEMENTS"
+                  }
+                ],
+                "text": "ACHIEVEMENTS"
+              }
+            ],
+            "merge_history": [],
+            "merge_operations": [],
+            "normalized_bbox": null,
+            "parent_block_ids": [],
+            "pymupdf_block_index": 13,
+            "pymupdf_block_size_bytes": 531,
+            "raw_bbox": {
+              "x0": 18.0,
+              "x1": 128.4600067138672,
+              "y0": 556.9500122070312,
+              "y1": 576.1859741210938
+            },
+            "source_line_ids": [
+              "line_14e103901459489c86236263040ad53e"
+            ],
+            "source_span_ids": [
+              "span_437a847e12414e70b91331529b0f55ac"
+            ],
+            "text": "ACHIEVEMENTS"
+          },
+          {
+            "bbox": {
+              "x0": 18.0,
+              "x1": 60.79000473022461,
+              "y0": 596.1749877929688,
+              "y1": 611.2890014648438
+            },
+            "block_id": "block_42656ce42e0e4abe88a2df30d92afb16",
+            "block_index": 14,
+            "block_type": "text",
+            "created_by_stage": "block_construction",
+            "lines": [
+              {
+                "bbox": {
+                  "x0": 18.0,
+                  "x1": 60.79000473022461,
+                  "y0": 596.1749877929688,
+                  "y1": 611.2890014648438
+                },
+                "created_by_stage": "line_assembly",
+                "line_id": "line_56dd5a05e0d2402bb10935102d24c6f5",
+                "line_index": 0,
+                "merge_reason": null,
+                "normalized_bbox": null,
+                "pymupdf_line_index": 0,
+                "raw_bbox": {
+                  "x0": 18.0,
+                  "x1": 60.79000473022461,
+                  "y0": 596.1749877929688,
+                  "y1": 611.2890014648438
+                },
+                "source_bbox_ranges": [],
+                "source_span_ids": [
+                  "span_657677bbea054f5c9a2e461ebc3cd5a2"
+                ],
+                "spans": [
+                  {
+                    "bbox": {
+                      "x0": 18.0,
+                      "x1": 60.79000473022461,
+                      "y0": 596.1749877929688,
+                      "y1": 611.2890014648438
+                    },
+                    "color": "#000000",
+                    "created_by_stage": "span_extraction",
+                    "flags": 0,
+                    "font_name": "Helvetica",
+                    "font_size": 11.0,
+                    "normalized_bbox": null,
+                    "pymupdf_span_index": 0,
+                    "raw_bbox": {
+                      "x0": 18.0,
+                      "x1": 60.79000473022461,
+                      "y0": 596.1749877929688,
+                      "y1": 611.2890014648438
+                    },
+                    "sequence_index": 0,
+                    "span_id": "span_657677bbea054f5c9a2e461ebc3cd5a2",
+                    "text": "Dean list"
+                  }
+                ],
+                "text": "Dean list"
+              }
+            ],
+            "merge_history": [],
+            "merge_operations": [],
+            "normalized_bbox": null,
+            "parent_block_ids": [],
+            "pymupdf_block_index": 14,
+            "pymupdf_block_size_bytes": 528,
+            "raw_bbox": {
+              "x0": 18.0,
+              "x1": 60.79000473022461,
+              "y0": 596.1749877929688,
+              "y1": 611.2890014648438
+            },
+            "source_line_ids": [
+              "line_56dd5a05e0d2402bb10935102d24c6f5"
+            ],
+            "source_span_ids": [
+              "span_657677bbea054f5c9a2e461ebc3cd5a2"
+            ],
+            "text": "Dean list"
+          }
+        ],
+        "height": 792.0,
+        "metadata": {
+          "block_count": 15,
+          "extracted_at": "2026-05-20T15:47:41.076600+00:00",
+          "page_dict_keys": [
+            "width",
+            "height",
+            "blocks"
+          ],
+          "rotation": 0
+        },
+        "normalized_bbox": null,
+        "page_id": "page_c56a9b2405f44a8dbc98216e24290ce3",
+        "page_index": 0,
+        "raw_bbox": {
+          "x0": 0.0,
+          "x1": 612.0,
+          "y0": 0.0,
+          "y1": 792.0
+        },
+        "rotation": 0,
+        "width": 612.0
+      }
+    ],
+    "parser_version": "0.1.0",
+    "reading_order_nodes": [],
+    "regions": [],
+    "sections": [],
+    "source_path": "/home/dheeraj/resume-section-classification/resume-debug.pdf",
+    "traces": [
+      {
+        "created_at": "2026-05-20T15:47:41.076688Z",
+        "details": {
+          "block_count": 15,
+          "page_index": 0,
+          "rotation": 0
+        },
+        "document_id": "doc_d4524c0b85aa48acb9118065f65e81b7",
+        "event": "page_extracted",
+        "input_artifacts": [],
+        "output_artifacts": [],
+        "stage": "extraction",
+        "trace_id": "trace_e7edf0b60dd7477eacbde71c6c95a6bc"
+      }
+    ],
+    "traversal_traces": [],
+    "unknown_regions": []
+  },
+  "metadata": {
+    "created_at": "2026-05-20T15:47:41.076769+00:00",
+    "document_id": "doc_d4524c0b85aa48acb9118065f65e81b7",
+    "document_metadata": {
+      "extracted_at": "2026-05-20T15:47:41.071541+00:00",
+      "extraction_index": {
+        "pages": [
+          {
+            "blocks": [
+              {
+                "bbox": [
+                  18.0,
+                  4.94999885559082,
+                  156.48800659179688,
+                  24.18600082397461
+                ],
+                "block_index": 0,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      4.94999885559082,
+                      156.48800659179688,
+                      24.18600082397461
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          4.94999885559082,
+                          156.48800659179688,
+                          24.18600082397461
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 14.0,
+                        "span_index": 0,
+                        "text": "PERSONAL DETAILS"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  44.17499923706055,
+                  65.08000183105469,
+                  59.28900146484375
+                ],
+                "block_index": 1,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      44.17499923706055,
+                      65.08000183105469,
+                      59.28900146484375
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          44.17499923706055,
+                          65.08000183105469,
+                          59.28900146484375
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 11.0,
+                        "span_index": 0,
+                        "text": "Jane Doe"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  80.17500305175781,
+                  115.36100006103516,
+                  95.28900146484375
+                ],
+                "block_index": 2,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      80.17500305175781,
+                      115.36100006103516,
+                      95.28900146484375
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          80.17500305175781,
+                          115.36100006103516,
+                          95.28900146484375
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 11.0,
+                        "span_index": 0,
+                        "text": "jane@example.com"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  116.94999694824219,
+                  158.0279998779297,
+                  136.18600463867188
+                ],
+                "block_index": 3,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      116.94999694824219,
+                      158.0279998779297,
+                      136.18600463867188
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          116.94999694824219,
+                          158.0279998779297,
+                          136.18600463867188
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 14.0,
+                        "span_index": 0,
+                        "text": "CAREER OBJECTIVE"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  156.1750030517578,
+                  123.76499938964844,
+                  171.28900146484375
+                ],
+                "block_index": 4,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      156.1750030517578,
+                      123.76499938964844,
+                      171.28900146484375
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          156.1750030517578,
+                          123.76499938964844,
+                          171.28900146484375
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 11.0,
+                        "span_index": 0,
+                        "text": "Seeking software role"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  200.9499969482422,
+                  161.17800903320312,
+                  220.18600463867188
+                ],
+                "block_index": 5,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      200.9499969482422,
+                      161.17800903320312,
+                      220.18600463867188
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          200.9499969482422,
+                          161.17800903320312,
+                          220.18600463867188
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 14.0,
+                        "span_index": 0,
+                        "text": "Education Qualification"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  240.1750030517578,
+                  132.32298278808594,
+                  255.28900146484375
+                ],
+                "block_index": 6,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      240.1750030517578,
+                      132.32298278808594,
+                      255.28900146484375
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          240.1750030517578,
+                          132.32298278808594,
+                          255.28900146484375
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 11.0,
+                        "span_index": 0,
+                        "text": "B.E. Computer Science"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  286.95001220703125,
+                  148.70399475097656,
+                  306.1860046386719
+                ],
+                "block_index": 7,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      286.95001220703125,
+                      148.70399475097656,
+                      306.1860046386719
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          286.95001220703125,
+                          148.70399475097656,
+                          306.1860046386719
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 14.0,
+                        "span_index": 0,
+                        "text": "TECHNICAL SKILLS"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  326.17498779296875,
+                  109.71798706054688,
+                  341.28900146484375
+                ],
+                "block_index": 8,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      326.17498779296875,
+                      109.71798706054688,
+                      341.28900146484375
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          326.17498779296875,
+                          109.71798706054688,
+                          341.28900146484375
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 11.0,
+                        "span_index": 0,
+                        "text": "Python, Java, SQL"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  376.95001220703125,
+                  92.67601013183594,
+                  396.1860046386719
+                ],
+                "block_index": 9,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      376.95001220703125,
+                      92.67601013183594,
+                      396.1860046386719
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          376.95001220703125,
+                          92.67601013183594,
+                          396.1860046386719
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 14.0,
+                        "span_index": 0,
+                        "text": "PROJECTS"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  416.17498779296875,
+                  93.18500518798828,
+                  431.28900146484375
+                ],
+                "block_index": 10,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      416.17498779296875,
+                      93.18500518798828,
+                      431.28900146484375
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          416.17498779296875,
+                          93.18500518798828,
+                          431.28900146484375
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 11.0,
+                        "span_index": 0,
+                        "text": "Resume parser"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  466.95001220703125,
+                  112.12199401855469,
+                  486.1860046386719
+                ],
+                "block_index": 11,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      466.95001220703125,
+                      112.12199401855469,
+                      486.1860046386719
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          466.95001220703125,
+                          112.12199401855469,
+                          486.1860046386719
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 14.0,
+                        "span_index": 0,
+                        "text": "INTERNSHIPS"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  506.17498779296875,
+                  91.9749984741211,
+                  521.2890014648438
+                ],
+                "block_index": 12,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      506.17498779296875,
+                      91.9749984741211,
+                      521.2890014648438
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          506.17498779296875,
+                          91.9749984741211,
+                          521.2890014648438
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 11.0,
+                        "span_index": 0,
+                        "text": "Software intern"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  556.9500122070312,
+                  128.4600067138672,
+                  576.1859741210938
+                ],
+                "block_index": 13,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      556.9500122070312,
+                      128.4600067138672,
+                      576.1859741210938
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          556.9500122070312,
+                          128.4600067138672,
+                          576.1859741210938
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 14.0,
+                        "span_index": 0,
+                        "text": "ACHIEVEMENTS"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              },
+              {
+                "bbox": [
+                  18.0,
+                  596.1749877929688,
+                  60.79000473022461,
+                  611.2890014648438
+                ],
+                "block_index": 14,
+                "block_type": 0,
+                "line_count": 1,
+                "lines": [
+                  {
+                    "bbox": [
+                      18.0,
+                      596.1749877929688,
+                      60.79000473022461,
+                      611.2890014648438
+                    ],
+                    "line_index": 0,
+                    "span_count": 1,
+                    "spans": [
+                      {
+                        "bbox": [
+                          18.0,
+                          596.1749877929688,
+                          60.79000473022461,
+                          611.2890014648438
+                        ],
+                        "color": 0,
+                        "flags": 0,
+                        "font": "Helvetica",
+                        "size": 11.0,
+                        "span_index": 0,
+                        "text": "Dean list"
+                      }
+                    ],
+                    "text": ""
+                  }
+                ],
+                "span_count": 1,
+                "text": ""
+              }
+            ],
+            "height": 792.0,
+            "page_index": 0,
+            "rotation": 0,
+            "width": 612.0
+          }
+        ]
+      },
+      "page_count": 1,
+      "parser_version": "0.1.0",
+      "preserves_raw_geometry": true,
+      "source_path": "/home/dheeraj/resume-section-classification/resume-debug.pdf",
+      "source_pdf_id": "/home/dheeraj/resume-section-classification/resume-debug.pdf"
+    },
+    "extraction_index": {
+      "pages": [
+        {
+          "blocks": [
+            {
+              "bbox": [
+                18.0,
+                4.94999885559082,
+                156.48800659179688,
+                24.18600082397461
+              ],
+              "block_index": 0,
+              "block_type": 0,
+              "line_count": 1,
+              "lines": [
+                {
+                  "bbox": [
+                    18.0,
+                    4.94999885559082,
+                    156.48800659179688,
+                    24.18600082397461
+                  ],
+                  "line_index": 0,
+                  "span_count": 1,
+                  "spans": [
+                    {
+                      "bbox": [
+                        18.0,
+                        4.94999885559082,
+                        156.48800659179688,
+                        24.18600082397461
+                      ],
+                      "color": 0,
+                      "flags": 0,
+                      "font": "Helvetica",
+                      "size": 14.0,
+                      "span_index": 0,
+                      "text": "PERSONAL DETAILS"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "span_count": 1,
+              "text": ""
+            },
+            {
+              "bbox": [
+                18.0,
+                44.17499923706055,
+                65.08000183105469,
+                59.28900146484375
+              ],
+              "block_index": 1,
+              "block_type": 0,
+              "line_count": 1,
+              "lines": [
+                {
+                  "bbox": [
+                    18.0,
+                    44.17499923706055,
+                    65.08000183105469,
+                    59.28900146484375
+                  ],
+                  "line_index": 0,
+                  "span_count": 1,
+                  "spans": [
+                    {
+                      "bbox": [
+                        18.0,
+                        44.17499923706055,
+                        65.08000183105469,
+                        59.28900146484375
+                      ],
+                      "color": 0,
+                      "flags": 0,
+                      "font": "Helvetica",
+                      "size": 11.0,
+                      "span_index": 0,
+                      "text": "Jane Doe"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "span_count": 1,
+              "text": ""
+            },
+            {
+              "bbox": [
+                18.0,
+                80.17500305175781,
+                115.36100006103516,
+                95.28900146484375
+              ],
+              "block_index": 2,
+              "block_type": 0,
+              "line_count": 1,
+              "lines": [
+                {
+                  "bbox": [
+                    18.0,
+                    80.17500305175781,
+                    115.36100006103516,
+                    95.28900146484375
+                  ],
+                  "line_index": 0,
+                  "span_count": 1,
+                  "spans": [
+                    {
+                      "bbox": [
+                        18.0,
+                        80.17500305175781,
+                        115.36100006103516,
+                        95.28900146484375
+                      ],
+                      "color": 0,
+                      "flags": 0,
+                      "font": "Helvetica",
+                      "size": 11.0,
+                      "span_index": 0,
+                      "text": "jane@example.com"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "span_count": 1,
+              "text": ""
+            },
+            {
+              "bbox": [
+                18.0,
+                116.94999694824219,
+                158.0279998779297,
+                136.18600463867188
+              ],
+              "block_index": 3,
+              "block_type": 0,
+              "line_count": 1,
+              "lines": [
+                {
+                  "bbox": [
+                    18.0,
+                    116.94999694824219,
+                    158.0279998779297,
+                    136.18600463867188
+                  ],
+                  "line_index": 0,
+                  "span_count": 1,
+                  "spans": [
+                    {
+                      "bbox": [
+                        18.0,
+                        116.94999694824219,
+                        158.0279998779297,
+                        136.18600463867188
+                      ],
+                      "color": 0,
+                      "flags": 0,
+                      "font": "Helvetica",
+                      "size": 14.0,
+                      "span_index": 0,
+                      "text": "CAREER OBJECTIVE"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "span_count": 1,
+              "text": ""
+            },
+            {
+              "bbox": [
+                18.0,
+                156.1750030517578,
+                123.76499938964844,
+                171.28900146484375
+              ],
+              "block_index": 4,
+              "block_type": 0,
+              "line_count": 1,
+              "lines": [
+                {
+                  "bbox": [
+                    18.0,
+                    156.1750030517578,
+                    123.76499938964844,
+                    171.28900146484375
+                  ],
+                  "line_index": 0,
+                  "span_count": 1,
+                  "spans": [
+                    {
+                      "bbox": [
+                        18.0,
+                        156.1750030517578,
+                        123.76499938964844,
+                        171.28900146484375
+                      ],
+                      "color": 0,
+                      "flags": 0,
+                      "font": "Helvetica",
+                      "size": 11.0,
+                      "span_index": 0,
+                      "text": "Seeking software role"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "span_count": 1,
+              "text": ""
+            },
+            {
+              "bbox": [
+                18.0,
+                200.9499969482422,
+                161.17800903320312,
+                220.18600463867188
+              ],
+              "block_index": 5,
+              "block_type": 0,
+              "line_count": 1,
+              "lines": [
+                {
+                  "bbox": [
+                    18.0,
+                    200.9499969482422,
+                    161.17800903320312,
+                    220.18600463867188
+                  ],
+                  "line_index": 0,
+                  "span_count": 1,
+                  "spans": [
+                    {
+                      "bbox": [
+                        18.0,
+                        200.9499969482422,
+                        161.17800903320312,
+                        220.18600463867188
+                      ],
+                      "color": 0,
+                      "flags": 0,
+                      "font": "Helvetica",
+                      "size": 14.0,
+                      "span_index": 0,
+                      "text": "Education Qualification"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "span_count": 1,
+              "text": ""
+            },
+            {
+              "bbox": [
+                18.0,
+                240.1750030517578,
+                132.32298278808594,
+                255.28900146484375
+              ],
+              "block_index": 6,
+              "block_type": 0,
+              "line_count": 1,
+              "lines": [
+                {
+                  "bbox": [
+                    18.0,
+                    240.1750030517578,
+                    132.32298278808594,
+                    255.28900146484375
+                  ],
+                  "line_index": 0,
+                  "span_count": 1,
+                  "spans": [
+                    {
+                      "bbox": [
+                        18.0,
+                        240.1750030517578,
+                        132.32298278808594,
+                        255.28900146484375
+                      ],
+                      "color": 0,
+                      "flags": 0,
+                      "font": "Helvetica",
+                      "size": 11.0,
+                      "span_index": 0,
+                      "text": "B.E. Computer Science"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "span_count": 1,
+              "text": ""
+            },
+            {
+              "bbox": [
+                18.0,
+                286.95001220703125,
+                148.70399475097656,
+                306.1860046386719
+              ],
+              "block_index": 7,
+              "block_type": 0,
+              "line_count": 1,
+              "lines": [
+                {
+                  "bbox": [
+                    18.0,
+                    286.95001220703125,
+                    148.70399475097656,
+                    306.1860046386719
+                  ],
+                  "line_index": 0,
+                  "span_count": 1,
+                  "spans": [
+                    {
+                      "bbox": [
+                        18.0,
+                        286.95001220703125,
+                        148.70399475097656,
+                        306.1860046386719
+                      ],
+                      "color": 0,
+                      "flags": 0,
+                      "font": "Helvetica",
+                      "size": 14.0,
+                      "span_index": 0,
+                      "text": "TECHNICAL SKILLS"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "span_count": 1,
+              "text": ""
+            },
+            {
+              "bbox": [
+                18.0,
+                326.17498779296875,
+                109.71798706054688,
+                341.28900146484375
+              ],
+              "block_index": 8,
+              "block_type": 0,
+              "line_count": 1,
+              "lines": [
+                {
+                  "bbox": [
+                    18.0,
+                    326.17498779296875,
+                    109.71798706054688,
+                    341.28900146484375
+                  ],
+                  "line_index": 0,
+                  "span_count": 1,
+                  "spans": [
+                    {
+                      "bbox": [
+                        18.0,
+                        326.17498779296875,
+                        109.71798706054688,
+                        341.28900146484375
+                      ],
+                      "color": 0,
+                      "flags": 0,
+                      "font": "Helvetica",
+                      "size": 11.0,
+                      "span_index": 0,
+                      "text": "Python, Java, SQL"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "span_count": 1,
+              "text": ""
+            },
+            {
+              "bbox": [
+                18.0,
+                376.95001220703125,
+                92.67601013183594,
+                396.1860046386719
+              ],
+              "block_index": 9,
+              "block_type": 0,
+              "line_count": 1,
+              "lines": [
+                {
+                  "bbox": [
+                    18.0,
+                    376.95001220703125,
+                    92.67601013183594,
+                    396.1860046386719
+                  ],
+                  "line_index": 0,
+                  "span_count": 1,
+                  "spans": [
+                    {
+                      "bbox": [
+                        18.0,
+                        376.95001220703125,
+                        92.67601013183594,
+                        396.1860046386719
+                      ],
+                      "color": 0,
+                      "flags": 0,
+                      "font": "Helvetica",
+                      "size": 14.0,
+                      "span_index": 0,
+                      "text": "PROJECTS"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "span_count": 1,
+              "text": ""
+            },
+            {
+              "bbox": [
+                18.0,
+                416.17498779296875,
+                93.18500518798828,
+                431.28900146484375
+              ],
+              "block_index": 10,
+              "block_type": 0,
+              "line_count": 1,
+              "lines": [
+                {
+                  "bbox": [
+                    18.0,
+                    416.17498779296875,
+                    93.18500518798828,
+                    431.28900146484375
+                  ],
+                  "line_index": 0,
+                  "span_count": 1,
+                  "spans": [
+                    {
+                      "bbox": [
+                        18.0,
+                        416.17498779296875,
+                        93.18500518798828,
+                        431.28900146484375
+                      ],
+                      "color": 0,
+                      "flags": 0,
+                      "font": "Helvetica",
+                      "size": 11.0,
+                      "span_index": 0,
+                      "text": "Resume parser"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "span_count": 1,
+              "text": ""
+            },
+            {
+              "bbox": [
+                18.0,
+                466.95001220703125,
+                112.12199401855469,
+                486.1860046386719
+              ],
+              "block_index": 11,
+              "block_type": 0,
+              "line_count": 1,
+              "lines": [
+                {
+                  "bbox": [
+                    18.0,
+                    466.95001220703125,
+                    112.12199401855469,
+                    486.1860046386719
+                  ],
+                  "line_index": 0,
+                  "span_count": 1,
+                  "spans": [
+                    {
+                      "bbox": [
+                        18.0,
+                        466.95001220703125,
+                        112.12199401855469,
+                        486.1860046386719
+                      ],
+                      "color": 0,
+                      "flags": 0,
+                      "font": "Helvetica",
+                      "size": 14.0,
+                      "span_index": 0,
+                      "text": "INTERNSHIPS"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "span_count": 1,
+              "text": ""
+            },
+            {
+              "bbox": [
+                18.0,
+                506.17498779296875,
+                91.9749984741211,
+                521.2890014648438
+              ],
+              "block_index": 12,
+              "block_type": 0,
+              "line_count": 1,
+              "lines": [
+                {
+                  "bbox": [
+                    18.0,
+                    506.17498779296875,
+                    91.9749984741211,
+                    521.2890014648438
+                  ],
+                  "line_index": 0,
+                  "span_count": 1,
+                  "spans": [
+                    {
+                      "bbox": [
+                        18.0,
+                        506.17498779296875,
+                        91.9749984741211,
+                        521.2890014648438
+                      ],
+                      "color": 0,
+                      "flags": 0,
+                      "font": "Helvetica",
+                      "size": 11.0,
+                      "span_index": 0,
+                      "text": "Software intern"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "span_count": 1,
+              "text": ""
+            },
+            {
+              "bbox": [
+                18.0,
+                556.9500122070312,
+                128.4600067138672,
+                576.1859741210938
+              ],
+              "block_index": 13,
+              "block_type": 0,
+              "line_count": 1,
+              "lines": [
+                {
+                  "bbox": [
+                    18.0,
+                    556.9500122070312,
+                    128.4600067138672,
+                    576.1859741210938
+                  ],
+                  "line_index": 0,
+                  "span_count": 1,
+                  "spans": [
+                    {
+                      "bbox": [
+                        18.0,
+                        556.9500122070312,
+                        128.4600067138672,
+                        576.1859741210938
+                      ],
+                      "color": 0,
+                      "flags": 0,
+                      "font": "Helvetica",
+                      "size": 14.0,
+                      "span_index": 0,
+                      "text": "ACHIEVEMENTS"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "span_count": 1,
+              "text": ""
+            },
+            {
+              "bbox": [
+                18.0,
+                596.1749877929688,
+                60.79000473022461,
+                611.2890014648438
+              ],
+              "block_index": 14,
+              "block_type": 0,
+              "line_count": 1,
+              "lines": [
+                {
+                  "bbox": [
+                    18.0,
+                    596.1749877929688,
+                    60.79000473022461,
+                    611.2890014648438
+                  ],
+                  "line_index": 0,
+                  "span_count": 1,
+                  "spans": [
+                    {
+                      "bbox": [
+                        18.0,
+                        596.1749877929688,
+                        60.79000473022461,
+                        611.2890014648438
+                      ],
+                      "color": 0,
+                      "flags": 0,
+                      "font": "Helvetica",
+                      "size": 11.0,
+                      "span_index": 0,
+                      "text": "Dean list"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "span_count": 1,
+              "text": ""
+            }
+          ],
+          "height": 792.0,
+          "page_index": 0,
+          "rotation": 0,
+          "width": 612.0
+        }
+      ]
+    },
+    "page_count": 1,
+    "parser_version": "0.1.0",
+    "saved_at": "2026-05-20T15:47:41.080196+00:00",
+    "source_path": "/home/dheeraj/resume-section-classification/resume-debug.pdf",
+    "stage": "stage1_raw"
+  }
+}

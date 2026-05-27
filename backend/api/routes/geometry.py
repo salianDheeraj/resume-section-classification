@@ -35,16 +35,22 @@ def _load_bundle(layout: StorageLayout, document_id: str) -> DocumentBundle:
     normalized_doc = _load_document_artifact(layout, document_id, kind="normalized", stage_suffix="stage2_normalized")
     ordered_doc = _load_document_artifact(layout, document_id, kind="normalized", stage_suffix="stage3_ordered")
 
-    sections_doc = _load_document_artifact(layout, document_id, kind="normalized", stage_suffix="stage6_sections")
-    ownership_doc = _load_document_artifact(layout, document_id, kind="normalized", stage_suffix="stage6_ownership")
+    # Load from the new OverlayProjectionStage snapshot first
+    grouped_doc = _load_document_artifact(layout, document_id, kind="normalized", stage_suffix="stage6_projection")
+    if not grouped_doc:
+        grouped_doc = _load_document_artifact(layout, document_id, kind="normalized", stage_suffix="final")
+    
+    # Fallback to legacy outputs only if the new projection stage is not found
+    if not grouped_doc:
+        sections_doc = _load_document_artifact(layout, document_id, kind="normalized", stage_suffix="stage6_sections")
+        ownership_doc = _load_document_artifact(layout, document_id, kind="normalized", stage_suffix="stage6_ownership")
+        grouped_doc = sections_doc or ownership_doc or _load_document_artifact(layout, document_id, kind="normalized", stage_suffix="stage5_headings") or _load_document_artifact(layout, document_id, kind="normalized", stage_suffix="stage4_regions")
 
-    grouped_doc = sections_doc or ownership_doc or _load_document_artifact(layout, document_id, kind="normalized", stage_suffix="stage5_headings") or _load_document_artifact(layout, document_id, kind="normalized", stage_suffix="stage4_regions")
-
-    # merge ownership metadata into grouped document when both exist so overlays can access assignments
-    if grouped_doc and ownership_doc and ownership_doc.metadata:
-        grouped_meta = dict(grouped_doc.metadata or {})
-        grouped_meta["ownership"] = ownership_doc.metadata.get("ownership") or ownership_doc.metadata.get("ownership_index")
-        grouped_doc.metadata = grouped_meta
+        # merge ownership metadata into grouped document when both exist so overlays can access assignments
+        if grouped_doc and ownership_doc and ownership_doc.metadata:
+            grouped_meta = dict(grouped_doc.metadata or {})
+            grouped_meta["ownership"] = ownership_doc.metadata.get("ownership") or ownership_doc.metadata.get("ownership_index")
+            grouped_doc.metadata = grouped_meta
 
     return DocumentBundle(raw=raw_doc, normalized=normalized_doc, ordered=ordered_doc, grouped=grouped_doc)
 

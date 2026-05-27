@@ -1,10 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import * as pdfjsLib from "pdfjs-dist";
-import type { PDFDocumentProxy } from "pdfjs-dist";
-
-pdfjsLib.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.mjs", import.meta.url).toString();
 
 export type RenderedPage = {
   pageIndex: number;
@@ -14,18 +10,12 @@ export type RenderedPage = {
   rotation: number;
 };
 
-export type PageViewportState = {
-  scale: number;
-  width: number;
-  height: number;
-  rotation: number;
-};
-
 export function usePdfViewer(file: File | null, zoom: number) {
   const [pages, setPages] = useState<RenderedPage[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const documentRef = useRef<PDFDocumentProxy | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const documentRef = useRef<any>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -42,16 +32,30 @@ export function usePdfViewer(file: File | null, zoom: number) {
       setPages([]);
 
       try {
+        // Use legacy build to avoid "Please use the legacy build in Node.js environments" warning
+        const pdfjsLib = await import("pdfjs-dist/legacy/build/pdf");
+
+        // Set worker — dynamic import prevents SSR issues
+        const workerUrl = new URL(
+          "pdfjs-dist/legacy/build/pdf.worker.mjs",
+          import.meta.url
+        ).toString();
+        pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+
         const buffer = await file.arrayBuffer();
         const pdfDocument = await pdfjsLib.getDocument({ data: buffer }).promise;
         documentRef.current = pdfDocument;
+
         const renderedPages: RenderedPage[] = [];
 
         for (let index = 1; index <= pdfDocument.numPages; index += 1) {
+          if (cancelled) break;
+
           const page = await pdfDocument.getPage(index);
           const viewport = page.getViewport({ scale: zoom, rotation: page.rotate });
           const canvas = globalThis.document.createElement("canvas");
           const context = canvas.getContext("2d");
+
           if (!context) {
             throw new Error("Unable to create canvas context");
           }
@@ -59,6 +63,7 @@ export function usePdfViewer(file: File | null, zoom: number) {
           canvas.width = viewport.width;
           canvas.height = viewport.height;
           await page.render({ canvasContext: context, viewport }).promise;
+
           renderedPages.push({
             pageIndex: index - 1,
             dataUrl: canvas.toDataURL("image/png"),
@@ -83,10 +88,13 @@ export function usePdfViewer(file: File | null, zoom: number) {
     }
 
     void loadPdf();
+
     return () => {
       cancelled = true;
-      documentRef.current?.destroy();
-      documentRef.current = null;
+      if (documentRef.current) {
+        documentRef.current.destroy().catch(() => {});
+        documentRef.current = null;
+      }
     };
   }, [file, zoom]);
 

@@ -35,6 +35,20 @@ def build_geometry_debug_payload(bundle: DocumentBundle, *, zoom: float = 1.0, c
     block_lookup = _block_lookup(raw_document)
     page_lookup = {page.page_index: page for page in normalized_document.pages}
 
+    # Reconstruct entry interior structural coherence on the fly for visualization
+    blocks = []
+    for p in raw_document.pages:
+        blocks.extend(p.blocks)
+
+    entries = []
+    if blocks:
+        try:
+            from backend.core.entries.pipeline import EntryPipeline
+            pipeline = EntryPipeline()
+            _, entries = pipeline.run(blocks)
+        except Exception:
+            pass
+
     pages = []
     all_widths: list[float] = []
     all_heights: list[float] = []
@@ -119,6 +133,74 @@ def build_geometry_debug_payload(bundle: DocumentBundle, *, zoom: float = 1.0, c
                 ownership_assignments=grouped_document.metadata.get("ownership", {}).get("assignments", []),
             )
         )
+
+        page_block_indices = {getattr(b, "block_index", idx) for idx, b in enumerate(page_blocks)}
+        overlays.extend(
+            _build_entry_interior_overlays(
+                entries,
+                blocks,
+                page_block_indices,
+                page=page,
+                viewport_width=viewport_width,
+                viewport_height=viewport_height,
+                zoom=zoom,
+                source_pdf_id=base_document.document_id,
+            )
+        )
+        # Inject custom pre-generated overlays (e.g., from OverlayProjectionStage)
+        if grouped_document.metadata and "semantic_overlay" in grouped_document.metadata:
+            custom_overlays = grouped_document.metadata["semantic_overlay"].get("overlays", [])
+            for co in custom_overlays:
+                if co.get("pageIndex") == page_index:
+                    norm_bbox = co.get("normalizedBBox", co["bbox"])
+                    vp_bbox = {
+                        "x0": norm_bbox["x0"] * viewport_width,
+                        "y0": norm_bbox["y0"] * viewport_height,
+                        "x1": norm_bbox["x1"] * viewport_width,
+                        "y1": norm_bbox["y1"] * viewport_height,
+                    }
+                    transforms = [
+                        {
+                            "stage": "raw_to_normalized",
+                            "inputBBox": co["bbox"],
+                            "outputBBox": norm_bbox,
+                            "calculation": {
+                                "xScale": 1.0 / max(page.width or 1.0, 1.0),
+                                "yScale": 1.0 / max(page.height or 1.0, 1.0)
+                            }
+                        },
+                        {
+                            "stage": "normalized_to_viewport",
+                            "inputBBox": norm_bbox,
+                            "outputBBox": vp_bbox,
+                            "calculation": {
+                                "xScale": viewport_width,
+                                "yScale": viewport_height
+                            }
+                        }
+                    ]
+                    overlays.append({
+                        "id": co["id"],
+                        "kind": co["kind"],
+                        "pageIndex": page_index,
+                        "bbox": co["bbox"],
+                        "rawBBox": co["bbox"],
+                        "normalizedBBox": norm_bbox,
+                        "viewportBBox": vp_bbox,
+                        "pageWidth": page.width,
+                        "pageHeight": page.height,
+                        "viewportWidth": viewport_width,
+                        "viewportHeight": viewport_height,
+                        "zoom": zoom,
+                        "sourcePdfId": base_document.document_id,
+                        "fontSize": None,
+                        "textPreview": co.get("textPreview"),
+                        "label": co.get("label"),
+                        "confidence": co.get("confidence"),
+                        "metadata": co.get("metadata", {}),
+                        "transformChain": transforms,
+                        "validationIssues": []
+                    })
 
         page_widths = [overlay["bbox"]["x1"] - overlay["bbox"]["x0"] for overlay in overlays if overlay.get("bbox")]
         page_heights = [overlay["bbox"]["y1"] - overlay["bbox"]["y0"] for overlay in overlays if overlay.get("bbox")]
@@ -665,3 +747,139 @@ def _region_text_preview(region: Region, block_lookup: dict[str, Block]) -> str 
 
 def _bbox_dict(box: BoundingBox) -> dict[str, float]:
     return {"x0": box.x0, "y0": box.y0, "x1": box.x1, "y1": box.y1}
+
+
+def _build_entry_interior_overlays(
+    entries: list[Any],
+    blocks: list[Block],
+    page_block_indices: set[int],
+    *,
+    page: Page,
+    viewport_width: float,
+    viewport_height: float,
+    zoom: float,
+    source_pdf_id: str,
+) -> list[dict[str, Any]]:
+    overlays: list[dict[str, Any]] = []
+    for entry in entries:
+        interior = getattr(entry, "interior", None)
+        if not interior:
+            continue
+
+        # 1. Metadata Cluster Overlay
+        meta_indices = [idx for idx in getattr(interior, "metadata_block_indices", []) if idx in page_block_indices]
+        if meta_indices:
+            meta_blocks = [blocks[idx] for idx in meta_indices if idx < len(blocks)]
+            bboxes = [b.raw_bbox or b.bbox for b in meta_blocks]
+            agg_bbox = BoundingBox(
+                x0=min(b.x0 for b in bboxes),
+                y0=min(b.y0 for b in bboxes),
+                x1=max(b.x1 for b in bboxes),
+                y1=max(b.y1 for b in bboxes),
+            )
+            normalized_bbox = normalize_bbox(agg_bbox, page_width=page.width or 1.0, page_height=page.height or 1.0)
+            overlays.append(
+                _build_overlay_payload(
+                    overlay_id=f"{entry.entry_id}_interior_metadata",
+                    kind="entry-interior",
+                    page_index=page.page_index,
+                    raw_bbox=agg_bbox,
+                    normalized_bbox=normalized_bbox,
+                    page=page,
+                    viewport_width=viewport_width,
+                    viewport_height=viewport_height,
+                    zoom=zoom,
+                    source_pdf_id=source_pdf_id,
+                    extraction_index=None,
+                    font_size=None,
+                    text_preview=f"Metadata header cluster for entry: {getattr(entry, 'entry_type', '')}",
+                    label="METADATA BLOCK",
+                    confidence=getattr(entry, "overall_confidence", 0.9),
+                    extra_metadata={
+                        "entry_id": entry.entry_id,
+                        "coherence_score": getattr(entry, "coherence_score", 0.0),
+                        "coherence_signals": getattr(entry, "coherence_signals", {}),
+                    }
+                )
+            )
+
+        # 2. Bullet Groups Overlay
+        for bg in getattr(interior, "bullet_groups", []):
+            bg_indices = [idx for idx in getattr(bg, "block_indices", []) if idx in page_block_indices]
+            if not bg_indices:
+                continue
+            bg_blocks = [blocks[idx] for idx in bg_indices if idx < len(blocks)]
+            bboxes = [b.raw_bbox or b.bbox for b in bg_blocks]
+            agg_bbox = BoundingBox(
+                x0=min(b.x0 for b in bboxes),
+                y0=min(b.y0 for b in bboxes),
+                x1=max(b.x1 for b in bboxes),
+                y1=max(b.y1 for b in bboxes),
+            )
+            normalized_bbox = normalize_bbox(agg_bbox, page_width=page.width or 1.0, page_height=page.height or 1.0)
+            overlays.append(
+                _build_overlay_payload(
+                    overlay_id=f"{bg.group_id}_interior_bg",
+                    kind="entry-interior",
+                    page_index=page.page_index,
+                    raw_bbox=agg_bbox,
+                    normalized_bbox=normalized_bbox,
+                    page=page,
+                    viewport_width=viewport_width,
+                    viewport_height=viewport_height,
+                    zoom=zoom,
+                    source_pdf_id=source_pdf_id,
+                    extraction_index=None,
+                    font_size=None,
+                    text_preview=f"Bullet list with {bg.block_count} items. Indent level: {bg.indentation_level:.1f}",
+                    label=f"BULLET LIST ({getattr(bg, 'bullet_type', '')})",
+                    confidence=getattr(bg, "confidence", 0.8),
+                    extra_metadata={
+                        "entry_id": entry.entry_id,
+                        "group_id": bg.group_id,
+                        "indentation_consistency": getattr(bg, "indentation_consistency", 1.0),
+                        "typography_consistency": getattr(bg, "typography_consistency", 1.0),
+                    }
+                )
+            )
+
+        # 3. Paragraph Groups Overlay
+        for pg in getattr(interior, "paragraph_groups", []):
+            pg_indices = [idx for idx in getattr(pg, "block_indices", []) if idx in page_block_indices]
+            if not pg_indices:
+                continue
+            pg_blocks = [blocks[idx] for idx in pg_indices if idx < len(blocks)]
+            bboxes = [b.raw_bbox or b.bbox for b in pg_blocks]
+            agg_bbox = BoundingBox(
+                x0=min(b.x0 for b in bboxes),
+                y0=min(b.y0 for b in bboxes),
+                x1=max(b.x1 for b in bboxes),
+                y1=max(b.y1 for b in bboxes),
+            )
+            normalized_bbox = normalize_bbox(agg_bbox, page_width=page.width or 1.0, page_height=page.height or 1.0)
+            overlays.append(
+                _build_overlay_payload(
+                    overlay_id=f"{pg.group_id}_interior_pg",
+                    kind="entry-interior",
+                    page_index=page.page_index,
+                    raw_bbox=agg_bbox,
+                    normalized_bbox=normalized_bbox,
+                    page=page,
+                    viewport_width=viewport_width,
+                    viewport_height=viewport_height,
+                    zoom=zoom,
+                    source_pdf_id=source_pdf_id,
+                    extraction_index=None,
+                    font_size=None,
+                    text_preview=f"Paragraph body description. Total chars: {pg.total_char_count}",
+                    label=f"PARAGRAPH ({getattr(pg, 'position', '')})",
+                    confidence=getattr(pg, "confidence", 0.8),
+                    extra_metadata={
+                        "entry_id": entry.entry_id,
+                        "group_id": pg.group_id,
+                        "typography_consistency": getattr(pg, "typography_consistency", 1.0),
+                    }
+                )
+            )
+
+    return overlays

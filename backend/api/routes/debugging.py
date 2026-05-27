@@ -28,6 +28,8 @@ from backend.core.pipeline import PipelineContext
 from backend.models import Document, ParseTrace, UnknownRegion
 from backend.storage.layout import StorageLayout
 from backend.utils.json import dumps
+from backend.semantic.builders.isr_builder import ISRBuilder
+from backend.semantic.models.isr import ResumeISR
 from uuid import uuid4
 import json
 
@@ -111,6 +113,35 @@ class FailureAnalysisResponse(BaseModel):
     document_id: str
     total_failures: int
     failures: list[dict[str, Any]]
+
+
+class DebugEntryInfo(BaseModel):
+    """Debug info for a single entry."""
+    entry_id: str
+    section_id: str
+    start_block_index: int
+    end_block_index: int
+    role_titles: list[str]
+    organizations: list[str]
+    date_ranges: list[str]
+    bullets_count: int
+    overall_confidence: float
+    boundary_confidence: float
+    block_ownership: dict[str, float]
+    ambiguity_markers: list[str]
+    extension_trace: dict | None = None
+    coherence_score: float = 0.0
+    coherence_signals: dict[str, float] | None = None
+    interior: dict | None = None
+
+
+class DebugEntriesResponse(BaseModel):
+    """Response containing assembled entries and role candidates for a document."""
+    document_id: str
+    role_candidates_count: int
+    role_candidates: list[dict[str, Any]]
+    entries_count: int
+    entries: list[DebugEntryInfo]
 
 
 # Router
@@ -428,6 +459,129 @@ async def analyze_failures(
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/entries/{document_id}", response_model=DebugEntriesResponse)
+async def debug_entries(
+    document_id: str,
+    settings: Settings = Depends(get_settings),
+) -> DebugEntriesResponse:
+    """Run entry role detection and boundary assembly for a document.
+
+    Args:
+        document_id: Document ID to analyze.
+        settings: Injected settings.
+
+    Returns:
+        DebugEntriesResponse with role candidates and entries.
+    """
+    try:
+        from backend.core.entries.pipeline import EntryPipeline
+        layout = StorageLayout(root=settings.storage_root)
+        artifacts = layout.normalized_dir
+
+        # Find document artifact
+        doc_artifact = None
+        for artifact_file in artifacts.glob(f"*{document_id}*.json"):
+            content = artifact_file.read_text(encoding="utf-8")
+            data = json.loads(content)
+            if data.get("document_id") == document_id:
+                doc_artifact = data
+                break
+
+        if not doc_artifact:
+            raise HTTPException(status_code=404, detail=f"Document not found: {document_id}")
+
+        doc = Document.model_validate(doc_artifact)
+
+        # Collect blocks
+        blocks = []
+        for page in doc.pages:
+            blocks.extend(page.blocks)
+
+        # Run pipeline
+        pipeline = EntryPipeline()
+        role_candidates, entries = pipeline.run(blocks)
+
+        # Build response
+        return DebugEntriesResponse(
+            document_id=document_id,
+            role_candidates_count=len(role_candidates),
+            role_candidates=[
+                {
+                    "role_type": r.role_type.value,
+                    "text": r.text,
+                    "block_id": r.block_id,
+                    "confidence": r.confidence,
+                    "reasoning_signals": r.reasoning_signals,
+                }
+                for r in role_candidates
+            ],
+            entries_count=len(entries),
+            entries=[
+                DebugEntryInfo(
+                    entry_id=e.entry_id,
+                    section_id=e.section_id,
+                    start_block_index=e.start_block_index,
+                    end_block_index=e.end_block_index,
+                    role_titles=[r.text for r in e.role_title_roles],
+                    organizations=[r.text for r in e.organization_roles],
+                    date_ranges=[r.text for r in e.date_range_roles],
+                    bullets_count=len(e.bullet_roles),
+                    overall_confidence=e.overall_confidence,
+                    boundary_confidence=e.boundary_confidence,
+                    block_ownership=e.block_ownership,
+                    ambiguity_markers=e.ambiguity_markers,
+                    extension_trace=e.extension_trace.model_dump() if e.extension_trace else None,
+                    coherence_score=e.coherence_score,
+                    coherence_signals=e.coherence_signals,
+                    interior=e.interior.model_dump() if e.interior else None,
+                )
+                for e in entries
+            ],
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/semantic-replay/{document_id}", response_model=ResumeISR)
+async def replay_semantic_isr(
+    document_id: str,
+    settings: Settings = Depends(get_settings),
+) -> ResumeISR:
+    """Rebuild and replay semantic ISR on the fly for debugging/inspection.
+
+    Args:
+        document_id: Document ID.
+        settings: Injected settings.
+
+    Returns:
+        ResumeISR payload.
+    """
+    try:
+        layout = StorageLayout(root=settings.storage_root)
+        artifacts = layout.normalized_dir
+
+        # Find document artifact
+        doc_artifact = None
+        for artifact_file in artifacts.glob(f"*{document_id}*.json"):
+            content = artifact_file.read_text(encoding="utf-8")
+            data = json.loads(content)
+            if data.get("document_id") == document_id:
+                doc_artifact = data
+                break
+
+        if not doc_artifact:
+            raise HTTPException(status_code=404, detail=f"Document not found: {document_id}")
+
+        doc = Document.model_validate(doc_artifact)
+        return ISRBuilder.build_isr(doc)
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Semantic replay failed: {str(e)}")
 
 
 @router.get("/health")

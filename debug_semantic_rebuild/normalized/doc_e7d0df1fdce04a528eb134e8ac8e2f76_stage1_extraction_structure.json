@@ -1,0 +1,264 @@
+{
+  "metadata": {
+    "block_count": 15,
+    "document_id": "doc_e7d0df1fdce04a528eb134e8ac8e2f76",
+    "line_count": 15,
+    "page_count": 1,
+    "parser_version": "0.1.0",
+    "saved_at": "2026-05-22T19:46:54.759372+00:00",
+    "span_count": 15
+  },
+  "structure_trace": {
+    "created_at": "2026-05-22T19:46:54.759451+00:00",
+    "document_id": "doc_e7d0df1fdce04a528eb134e8ac8e2f76",
+    "hybrid_blocks": [],
+    "pages": [
+      {
+        "block_count": 15,
+        "blocks": [
+          {
+            "block_id": "block_3bdc7e74e3b3464686ff0d198de30dbf",
+            "block_index": 0,
+            "block_type": 0,
+            "hybrid_block": false,
+            "line_count": 1,
+            "line_texts": [
+              ""
+            ],
+            "span_count": 1,
+            "span_texts": [
+              "PERSONAL DETAILS"
+            ],
+            "text_length": 16,
+            "text_preview": "PERSONAL DETAILS"
+          },
+          {
+            "block_id": "block_010ed7a2f26a458e86df0a90fe832ceb",
+            "block_index": 1,
+            "block_type": 0,
+            "hybrid_block": false,
+            "line_count": 1,
+            "line_texts": [
+              ""
+            ],
+            "span_count": 1,
+            "span_texts": [
+              "Jane Doe"
+            ],
+            "text_length": 8,
+            "text_preview": "Jane Doe"
+          },
+          {
+            "block_id": "block_27692e256074462abae091af1775dcad",
+            "block_index": 2,
+            "block_type": 0,
+            "hybrid_block": false,
+            "line_count": 1,
+            "line_texts": [
+              ""
+            ],
+            "span_count": 1,
+            "span_texts": [
+              "jane@example.com"
+            ],
+            "text_length": 16,
+            "text_preview": "jane@example.com"
+          },
+          {
+            "block_id": "block_c39977defc0d4b36b761f6f419348961",
+            "block_index": 3,
+            "block_type": 0,
+            "hybrid_block": false,
+            "line_count": 1,
+            "line_texts": [
+              ""
+            ],
+            "span_count": 1,
+            "span_texts": [
+              "CAREER OBJECTIVE"
+            ],
+            "text_length": 16,
+            "text_preview": "CAREER OBJECTIVE"
+          },
+          {
+            "block_id": "block_9124a3aab49d400081579e1b3545da12",
+            "block_index": 4,
+            "block_type": 0,
+            "hybrid_block": false,
+            "line_count": 1,
+            "line_texts": [
+              ""
+            ],
+            "span_count": 1,
+            "span_texts": [
+              "Seeking software role"
+            ],
+            "text_length": 21,
+            "text_preview": "Seeking software role"
+          },
+          {
+            "block_id": "block_40e470c73b3b468ea1068baa3b865029",
+            "block_index": 5,
+            "block_type": 0,
+            "hybrid_block": false,
+            "line_count": 1,
+            "line_texts": [
+              ""
+            ],
+            "span_count": 1,
+            "span_texts": [
+              "Education Qualification"
+            ],
+            "text_length": 23,
+            "text_preview": "Education Qualification"
+          },
+          {
+            "block_id": "block_96c19b39faed4ba1a8bb9110012dfea2",
+            "block_index": 6,
+            "block_type": 0,
+            "hybrid_block": false,
+            "line_count": 1,
+            "line_texts": [
+              ""
+            ],
+            "span_count": 1,
+            "span_texts": [
+              "B.E. Computer Science"
+            ],
+            "text_length": 21,
+            "text_preview": "B.E. Computer Science"
+          },
+          {
+            "block_id": "block_3c643af96ef14ee0a8bd7e51517937ec",
+            "block_index": 7,
+            "block_type": 0,
+            "hybrid_block": false,
+            "line_count": 1,
+            "line_texts": [
+              ""
+            ],
+            "span_count": 1,
+            "span_texts": [
+              "TECHNICAL SKILLS"
+            ],
+            "text_length": 16,
+            "text_preview": "TECHNICAL SKILLS"
+          },
+          {
+            "block_id": "block_9937ac2c91b24aec8ca66c78dcddf05d",
+            "block_index": 8,
+            "block_type": 0,
+            "hybrid_block": false,
+            "line_count": 1,
+            "line_texts": [
+              ""
+            ],
+            "span_count": 1,
+            "span_texts": [
+              "Python, Java, SQL"
+            ],
+            "text_length": 17,
+            "text_preview": "Python, Java, SQL"
+          },
+          {
+            "block_id": "block_f79108df28be48e19f9f1d9ee3308775",
+            "block_index": 9,
+            "block_type": 0,
+            "hybrid_block": false,
+            "line_count": 1,
+            "line_texts": [
+              ""
+            ],
+            "span_count": 1,
+            "span_texts": [
+              "PROJECTS"
+            ],
+            "text_length": 8,
+            "text_preview": "PROJECTS"
+          },
+          {
+            "block_id": "block_cc30adc28b0c4e6981245c90ed1f5bf0",
+            "block_index": 10,
+            "block_type": 0,
+            "hybrid_block": false,
+            "line_count": 1,
+            "line_texts": [
+              ""
+            ],
+            "span_count": 1,
+            "span_texts": [
+              "Resume parser"
+            ],
+            "text_length": 13,
+            "text_preview": "Resume parser"
+          },
+          {
+            "block_id": "block_68176c5f26764c27891f55dfc4bd626c",
+            "block_index": 11,
+            "block_type": 0,
+            "hybrid_block": false,
+            "line_count": 1,
+            "line_texts": [
+              ""
+            ],
+            "span_count": 1,
+            "span_texts": [
+              "INTERNSHIPS"
+            ],
+            "text_length": 11,
+            "text_preview": "INTERNSHIPS"
+          },
+          {
+            "block_id": "block_314b4ca808f3448e9b25299542c682f2",
+            "block_index": 12,
+            "block_type": 0,
+            "hybrid_block": false,
+            "line_count": 1,
+            "line_texts": [
+              ""
+            ],
+            "span_count": 1,
+            "span_texts": [
+              "Software intern"
+            ],
+            "text_length": 15,
+            "text_preview": "Software intern"
+          },
+          {
+            "block_id": "block_1fc943dadef94a148b4f5e069a870319",
+            "block_index": 13,
+            "block_type": 0,
+            "hybrid_block": false,
+            "line_count": 1,
+            "line_texts": [
+              ""
+            ],
+            "span_count": 1,
+            "span_texts": [
+              "ACHIEVEMENTS"
+            ],
+            "text_length": 12,
+            "text_preview": "ACHIEVEMENTS"
+          },
+          {
+            "block_id": "block_b35fbb301b1c40a28f5eac3319695ef3",
+            "block_index": 14,
+            "block_type": 0,
+            "hybrid_block": false,
+            "line_count": 1,
+            "line_texts": [
+              ""
+            ],
+            "span_count": 1,
+            "span_texts": [
+              "Dean list"
+            ],
+            "text_length": 9,
+            "text_preview": "Dean list"
+          }
+        ],
+        "page_index": 0
+      }
+    ]
+  }
+}

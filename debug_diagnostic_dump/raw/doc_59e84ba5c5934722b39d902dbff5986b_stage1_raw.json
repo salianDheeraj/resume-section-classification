@@ -1,0 +1,192 @@
+{
+  "document": {
+    "candidate_headings": [],
+    "created_at": "2026-05-21T12:07:28.309744Z",
+    "document_id": "doc_59e84ba5c5934722b39d902dbff5986b",
+    "fingerprint": "04e5b105f246af844b94c3f8a66c6bec840a7c6841859f1c492fd5a24ab2ee46",
+    "geometry_audit": null,
+    "layout_topology": null,
+    "metadata": {
+      "extracted_at": "2026-05-21T12:07:28.303871+00:00",
+      "extraction_index": {
+        "pages": [
+          {
+            "blocks": [
+              {
+                "bbox": [
+                  0.0,
+                  0.0,
+                  692.6400146484375,
+                  1522.0799560546875
+                ],
+                "block_index": 0,
+                "block_type": 1,
+                "line_count": 0,
+                "lines": [],
+                "span_count": 0,
+                "text": ""
+              }
+            ],
+            "height": 1522.0799560546875,
+            "page_index": 0,
+            "rotation": 0,
+            "width": 692.6400146484375
+          }
+        ]
+      },
+      "page_count": 1,
+      "parser_version": "0.1.0",
+      "preserves_raw_geometry": true,
+      "source_path": "/home/dheeraj/resume-section-classification/Resumes_PDF/Python Developer/2.pdf",
+      "source_pdf_id": "/home/dheeraj/resume-section-classification/Resumes_PDF/Python Developer/2.pdf"
+    },
+    "pages": [
+      {
+        "blocks": [
+          {
+            "bbox": {
+              "x0": 0.0,
+              "x1": 692.6400146484375,
+              "y0": 0.0,
+              "y1": 1522.0799560546875
+            },
+            "block_id": "block_c5d1ed78f55d425bbf99aea1d73cca9d",
+            "block_index": 0,
+            "block_type": "1",
+            "created_by_stage": "block_construction",
+            "lines": [],
+            "merge_history": [],
+            "merge_operations": [],
+            "normalized_bbox": null,
+            "parent_block_ids": [],
+            "pymupdf_block_index": 0,
+            "pymupdf_block_size_bytes": 316,
+            "raw_bbox": {
+              "x0": 0.0,
+              "x1": 692.6400146484375,
+              "y0": 0.0,
+              "y1": 1522.0799560546875
+            },
+            "source_line_ids": [],
+            "source_span_ids": [],
+            "text": ""
+          }
+        ],
+        "height": 1522.0799560546875,
+        "metadata": {
+          "block_count": 1,
+          "extracted_at": "2026-05-21T12:07:28.309390+00:00",
+          "page_dict_keys": [
+            "width",
+            "height",
+            "blocks"
+          ],
+          "rotation": 0
+        },
+        "normalized_bbox": null,
+        "page_id": "page_b1281bd655de45939a5922bf67139148",
+        "page_index": 0,
+        "raw_bbox": {
+          "x0": 0.0,
+          "x1": 692.6400146484375,
+          "y0": 0.0,
+          "y1": 1522.0799560546875
+        },
+        "rotation": 0,
+        "width": 692.6400146484375
+      }
+    ],
+    "parser_version": "0.1.0",
+    "reading_order_nodes": [],
+    "regions": [],
+    "sections": [],
+    "source_path": "/home/dheeraj/resume-section-classification/Resumes_PDF/Python Developer/2.pdf",
+    "traces": [
+      {
+        "created_at": "2026-05-21T12:07:28.309576Z",
+        "details": {
+          "block_count": 1,
+          "page_index": 0,
+          "rotation": 0
+        },
+        "document_id": "doc_59e84ba5c5934722b39d902dbff5986b",
+        "event": "page_extracted",
+        "input_artifacts": [],
+        "output_artifacts": [],
+        "stage": "extraction",
+        "trace_id": "trace_c797240b83ad4994a22583b057704ab5"
+      }
+    ],
+    "traversal_traces": [],
+    "unknown_regions": []
+  },
+  "metadata": {
+    "created_at": "2026-05-21T12:07:28.309744+00:00",
+    "document_id": "doc_59e84ba5c5934722b39d902dbff5986b",
+    "document_metadata": {
+      "extracted_at": "2026-05-21T12:07:28.303871+00:00",
+      "extraction_index": {
+        "pages": [
+          {
+            "blocks": [
+              {
+                "bbox": [
+                  0.0,
+                  0.0,
+                  692.6400146484375,
+                  1522.0799560546875
+                ],
+                "block_index": 0,
+                "block_type": 1,
+                "line_count": 0,
+                "lines": [],
+                "span_count": 0,
+                "text": ""
+              }
+            ],
+            "height": 1522.0799560546875,
+            "page_index": 0,
+            "rotation": 0,
+            "width": 692.6400146484375
+          }
+        ]
+      },
+      "page_count": 1,
+      "parser_version": "0.1.0",
+      "preserves_raw_geometry": true,
+      "source_path": "/home/dheeraj/resume-section-classification/Resumes_PDF/Python Developer/2.pdf",
+      "source_pdf_id": "/home/dheeraj/resume-section-classification/Resumes_PDF/Python Developer/2.pdf"
+    },
+    "extraction_index": {
+      "pages": [
+        {
+          "blocks": [
+            {
+              "bbox": [
+                0.0,
+                0.0,
+                692.6400146484375,
+                1522.0799560546875
+              ],
+              "block_index": 0,
+              "block_type": 1,
+              "line_count": 0,
+              "lines": [],
+              "span_count": 0,
+              "text": ""
+            }
+          ],
+          "height": 1522.0799560546875,
+          "page_index": 0,
+          "rotation": 0,
+          "width": 692.6400146484375
+        }
+      ]
+    },
+    "page_count": 1,
+    "parser_version": "0.1.0",
+    "saved_at": "2026-05-21T12:07:28.310973+00:00",
+    "source_path": "/home/dheeraj/resume-section-classification/Resumes_PDF/Python Developer/2.pdf",
+    "stage": "stage1_raw"
+  }
+}

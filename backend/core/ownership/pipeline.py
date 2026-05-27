@@ -17,10 +17,24 @@ from backend.storage.artifacts import ArtifactStore
 from backend.core.validation import ValidationMode, FailureTaxonomy, assert_invariant
 
 
+import warnings
+
+
 @dataclass(slots=True)
 class OwnershipPropagationStage:
+    """
+    .. deprecated:: 2.0.0
+       Use the new entry-centric semantic ISR pipeline instead.
+    """
     store: ArtifactStore | None = None
     name: str = "ownership-propagation"
+
+    def __post_init__(self):
+        warnings.warn(
+            "OwnershipPropagationStage is deprecated in favor of Entry-Centric Semantic ISR Reconstruction.",
+            DeprecationWarning,
+            stacklevel=2
+        )
 
     async def run(self, document: Document, context: PipelineContext) -> Document:
         propagated, index, recovery_context = propagate_ownership(document, context)

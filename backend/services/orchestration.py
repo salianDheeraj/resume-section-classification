@@ -6,17 +6,14 @@ from typing import Any
 
 from backend.core.extraction.pipeline import PdfExtractionPipeline
 from backend.core.fragmentation.pipeline import FragmentationStage
-from backend.core.grouping.pipeline import RegionGroupingStage
-from backend.core.grouping.consolidation_stage import SectionLocalGroupingStage
 from backend.core.headings.pipeline import HeadingDetectionStage
-from backend.core.ownership.pipeline import OwnershipPropagationStage
 from backend.core.normalization.pipeline import GeometryNormalizationStage
-from backend.core.overlays.pipeline import OverlayGenerationStage
 from backend.core.pipeline import PipelineContext
-from backend.core.layout_topology.pipeline import LayoutTopologyReconstructionStage
 from backend.core.reading_graph.pipeline import ReadingGraphStage
-from backend.core.local_grouping.pipeline import LocalStructureReconstructionStage
-from backend.core.sections.pipeline import SectionReconstructionStage
+from backend.semantic.containment.stage import VisualContainmentStage
+from backend.semantic.reconstruction.stage import ContinuationReconstructionStage
+from backend.semantic.projection.stage import OverlayProjectionStage
+from backend.semantic.builders.stage import SemanticISRStage
 from backend.models import Document
 from backend.semantic import adapter_document_to_semantic, semantic_document_to_json_file
 from backend.services.pipeline import PipelineResult, ResumePipelineService
@@ -54,15 +51,12 @@ class ResumeMvpPipelineService:
             stages=[
                 GeometryNormalizationStage(),
                 FragmentationStage(store=self.store),
-                RegionGroupingStage(store=self.store),
-                LayoutTopologyReconstructionStage(store=self.store),
+                VisualContainmentStage(store=self.store),
                 ReadingGraphStage(store=self.store),
                 HeadingDetectionStage(store=self.store),
-                OwnershipPropagationStage(store=self.store),
-                SectionReconstructionStage(store=self.store),
-                SectionLocalGroupingStage(store=self.store),
-                LocalStructureReconstructionStage(store=self.store),
-                OverlayGenerationStage(store=self.store),
+                ContinuationReconstructionStage(store=self.store),
+                OverlayProjectionStage(store=self.store),
+                SemanticISRStage(store=self.store),
             ],
         )
         result: PipelineResult = await pipeline.run(extraction_result.raw_document, runtime_context)

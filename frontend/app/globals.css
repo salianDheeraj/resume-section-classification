@@ -4,67 +4,101 @@
 
 :root {
   color-scheme: dark;
-  --page-bg: #07090d;
-  --panel-bg: rgba(13, 16, 22, 0.82);
-  --panel-border: rgba(255, 255, 255, 0.1);
-  --grid-line: rgba(255, 255, 255, 0.05);
-  --accent-ink: #c7a36e;
-  --accent-teal: #62c6b3;
-  --accent-copper: #d49a6a;
-}
 
-html,
-body {
-  height: 100%;
-}
+  /* Surfaces */
+  --bg-base: #0B1020;
+  --bg-surface: #111827;
+  --bg-elevated: #1C2537;
+  --bg-hover: #1E293B;
+  --bg-selected: #1A2B4A;
 
-html {
-  background: var(--page-bg);
-}
+  /* Borders */
+  --border-subtle: #1E293B;
+  --border-default: #263042;
+  --border-strong: #374357;
 
-body {
-  margin: 0;
-  font-family: var(--font-body), "IBM Plex Sans", sans-serif;
-  background:
-    radial-gradient(circle at 14% 20%, rgba(196, 149, 96, 0.18), transparent 0 24%),
-    radial-gradient(circle at 82% 12%, rgba(98, 198, 179, 0.16), transparent 0 20%),
-    radial-gradient(circle at 80% 74%, rgba(212, 154, 106, 0.1), transparent 0 22%),
-    linear-gradient(180deg, #090b10 0%, #06080c 100%);
-  color: #f4efe6;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
+  /* Text */
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --text-disabled: #475569;
+
+  /* Accent */
+  --accent: #5B8CFF;
+  --accent-dim: rgba(91, 140, 255, 0.12);
+  --accent-hover: #6B9AFF;
+  --accent-text: #93B4FF;
+
+  /* Semantic */
+  --success: #22C55E;
+  --success-dim: rgba(34, 197, 94, 0.1);
+  --warning: #F59E0B;
+  --warning-dim: rgba(245, 158, 11, 0.1);
+  --danger: #EF4444;
+  --danger-dim: rgba(239, 68, 68, 0.1);
+
+  /* Overlay kind colors */
+  --kind-raw: #64748B;
+  --kind-region: #06B6D4;
+  --kind-order: #8B5CF6;
+  --kind-heading: #F59E0B;
+  --kind-unclassified: #EF4444;
+  --kind-section: #5B8CFF;
+  --kind-interior: #22C55E;
 }
 
 * {
   box-sizing: border-box;
 }
 
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 120px 120px;
-  mask-image: radial-gradient(circle at center, black 45%, transparent 100%);
-  opacity: 0.16;
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
 }
 
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.03), transparent 32%, rgba(0, 0, 0, 0.12));
-  mix-blend-mode: soft-light;
-  opacity: 0.55;
+html {
+  background: var(--bg-base);
 }
 
+body {
+  font-family: var(--font-body), "Inter", system-ui, -apple-system, sans-serif;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+/* Focus rings */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* Selection */
 ::selection {
-  background: rgba(98, 198, 179, 0.35);
-  color: #fffdf8;
+  background: rgba(91, 140, 255, 0.25);
+  color: var(--text-primary);
 }
 
 button,
@@ -72,8 +106,243 @@ input,
 select,
 textarea {
   font: inherit;
+  color: inherit;
 }
 
-::placeholder {
-  color: rgba(244, 239, 230, 0.42);
+/* Monospace for metadata values */
+.font-mono {
+  font-family: var(--font-mono), "JetBrains Mono", "Fira Code", "Cascadia Code", monospace;
+  font-feature-settings: "liga" 0;
 }
+
+/* Workstation app shell */
+#workstation-root {
+  display: grid;
+  grid-template-rows: 48px 1fr;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Toolbar */
+.toolbar {
+  height: 48px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-default);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 8px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 50;
+}
+
+/* Main panel layout */
+.workstation-body {
+  display: grid;
+  grid-template-columns: 220px 1fr 300px;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Sidebar panels */
+.sidebar {
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-default);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.inspector-panel {
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border-default);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Section headers inside panels */
+.panel-section-header {
+  padding: 8px 12px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  background: var(--bg-surface);
+  z-index: 1;
+  user-select: none;
+}
+
+/* Property table */
+.property-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.property-table tr {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.property-table tr:last-child {
+  border-bottom: none;
+}
+
+.property-table td {
+  padding: 6px 12px;
+  vertical-align: top;
+  line-height: 1.4;
+}
+
+.property-table td:first-child {
+  color: var(--text-secondary);
+  font-size: 11px;
+  width: 110px;
+  white-space: nowrap;
+  padding-right: 8px;
+}
+
+.property-table td:last-child {
+  color: var(--text-primary);
+  font-size: 12px;
+  font-family: var(--font-mono), monospace;
+  word-break: break-all;
+}
+
+/* Kind badge */
+.kind-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Button base */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: var(--accent-dim);
+  color: var(--accent-text);
+  border-color: rgba(91, 140, 255, 0.25);
+}
+
+.btn-secondary:hover {
+  background: rgba(91, 140, 255, 0.18);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: var(--border-default);
+}
+
+.btn-ghost:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+/* Toolbar divider */
+.toolbar-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border-default);
+  flex-shrink: 0;
+}
+
+/* Collapsible section */
+details summary {
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+}
+
+details summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Page canvas container */
+.page-canvas-container {
+  background: var(--bg-elevated);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* Fade-up animation for pages */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.2s ease both;
+}
+
+/* Custom SVG Overlay Tagging styling */
+.overlay-group {
+  outline: none;
+}
+
+.overlay-group .overlay-label {
+  opacity: 0.85;
+  transition: opacity 0.15s ease-in-out;
+}
+
+.overlay-group:hover .overlay-label,
+.overlay-group.selected .overlay-label,
+.overlay-group:focus-visible .overlay-label {
+  opacity: 1;
+}
+
+/* Ensure focus highlights on active overlay groups */
+.overlay-group:focus-visible rect {
+  stroke: var(--accent);
+  stroke-width: 2px;
+}
+

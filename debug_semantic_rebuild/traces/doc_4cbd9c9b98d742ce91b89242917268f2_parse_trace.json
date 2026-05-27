@@ -1,0 +1,38 @@
+{
+  "metadata": {
+    "document_id": "doc_4cbd9c9b98d742ce91b89242917268f2",
+    "parser_version": "0.1.0",
+    "saved_at": "2026-05-23T13:37:50.338092+00:00",
+    "trace_count": 2
+  },
+  "traces": [
+    {
+      "created_at": "2026-05-23T13:37:50.061778Z",
+      "details": {
+        "block_count": 7,
+        "page_index": 0,
+        "rotation": 0
+      },
+      "document_id": "doc_4cbd9c9b98d742ce91b89242917268f2",
+      "event": "page_extracted",
+      "input_artifacts": [],
+      "output_artifacts": [],
+      "stage": "extraction",
+      "trace_id": "trace_0f96d8c8a25e4688be13d6b68d2657e1"
+    },
+    {
+      "created_at": "2026-05-23T13:37:50.097746Z",
+      "details": {
+        "block_count": 5,
+        "page_index": 1,
+        "rotation": 0
+      },
+      "document_id": "doc_4cbd9c9b98d742ce91b89242917268f2",
+      "event": "page_extracted",
+      "input_artifacts": [],
+      "output_artifacts": [],
+      "stage": "extraction",
+      "trace_id": "trace_0b9460edf30847e3acbd87d7fa93ca77"
+    }
+  ]
+}

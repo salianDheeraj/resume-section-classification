@@ -1,0 +1,24 @@
+{
+  "metadata": {
+    "document_id": "doc_6f576658df0d4d6da4ae32b0cd471d5f",
+    "parser_version": "0.1.0",
+    "saved_at": "2026-05-21T12:04:45.186481+00:00",
+    "trace_count": 1
+  },
+  "traces": [
+    {
+      "created_at": "2026-05-21T12:04:45.182615Z",
+      "details": {
+        "block_count": 1,
+        "page_index": 0,
+        "rotation": 0
+      },
+      "document_id": "doc_6f576658df0d4d6da4ae32b0cd471d5f",
+      "event": "page_extracted",
+      "input_artifacts": [],
+      "output_artifacts": [],
+      "stage": "extraction",
+      "trace_id": "trace_1d8d0f3cb83044b2bce9bfcdf26497ac"
+    }
+  ]
+}

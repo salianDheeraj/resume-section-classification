@@ -1,22 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Inspector } from "@/components/inspector";
 import { PdfViewer } from "@/components/pdf-viewer";
+import { KIND_CONFIG } from "@/components/overlay-layer";
 import { usePdfViewer } from "@/hooks/usePdfViewer";
 import { sampleDocument } from "@/lib/sample-data";
-import type { OverlayKind, OverlayItem, VisualizationDocument, VisualizationMode } from "@/lib/visualization-types";
+import type {
+  OverlayKind,
+  OverlayItem,
+  VisualizationDocument,
+  VisualizationMode,
+} from "@/lib/visualization-types";
 
-const overlayKinds: OverlayKind[] = ["raw", "region", "reading-order", "heading", "unclassified", "section"];
-
-type SectionBand = {
-  id: string;
-  title: string;
-  pageIndex: number;
-  y0: number;
-  y1: number;
-};
+// ─── Types ────────────────────────────────────────────────────────────────────
 
 type UploadResponse = {
   success: boolean;
@@ -35,10 +33,43 @@ type JobStatusResponse = {
   error?: string | null;
 };
 
+type BackendStatus =
+  | { phase: "idle" }
+  | { phase: "uploading" }
+  | { phase: "processing"; message: string }
+  | { phase: "ready"; documentId: string }
+  | { phase: "error"; message: string };
+
+const OVERLAY_KINDS: OverlayKind[] = [
+  "raw",
+  "region",
+  "reading-order",
+  "heading",
+  "unclassified",
+  "section",
+  "entry-interior",
+  "runtime-cluster",
+  "alignment-cluster",
+  "containment-valley",
+  "penalty-crossing",
+  "vector-divider",
+  "containment-graphic",
+  "graphic-penalty-crossing",
+];
+
+const VISUALIZATION_MODES: { value: VisualizationMode; label: string }[] = [
+  { value: "semantic-sections", label: "Sections" },
+  { value: "child-groups", label: "Groups" },
+  { value: "raw-regions", label: "Raw Regions" },
+  { value: "entry-structure", label: "Entry Structure" },
+];
+
+// ─── Component ────────────────────────────────────────────────────────────────
+
 export function VisualizationShell() {
   const [file, setFile] = useState<File | null>(null);
   const [zoom, setZoom] = useState(1);
-  const [opacity, setOpacity] = useState(0.75);
+  const [opacity, setOpacity] = useState(0.85);
   const [documentId, setDocumentId] = useState<string | null>(null);
   const [geometryDocument, setGeometryDocument] = useState<VisualizationDocument | null>(null);
   const [visualizationMode, setVisualizationMode] = useState<VisualizationMode>("semantic-sections");
@@ -49,74 +80,52 @@ export function VisualizationShell() {
     heading: true,
     unclassified: true,
     section: true,
+    "entry-interior": true,
+    "runtime-cluster": true,
+    "alignment-cluster": true,
+    "containment-valley": true,
+    "penalty-crossing": true,
+    "vector-divider": true,
+    "containment-graphic": true,
+    "graphic-penalty-crossing": true,
   });
   const [selectedOverlay, setSelectedOverlay] = useState<OverlayItem | null>(null);
-  const [backendStatus, setBackendStatus] = useState<string>("Idle");
-  const [backendDocumentId, setBackendDocumentId] = useState<string | null>(null);
-  const compareToIds = useMemo(() => {
-    if (typeof window === "undefined") {
-      return [] as string[];
-    }
+  const [backendStatus, setBackendStatus] = useState<BackendStatus>({ phase: "idle" });
+  const [inspectorOpen, setInspectorOpen] = useState(true);
 
-    return new URLSearchParams(window.location.search).getAll("compare_to");
-  }, []);
+  const { pages, loading, error } = usePdfViewer(file, zoom);
 
-  // Allow setting an existing document id via URL param for quick testing.
+  // Load document ID from URL params
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     const idFromUrl = params.get("document_id") || params.get("documentId");
-    if (idFromUrl) {
-      setDocumentId(idFromUrl);
-    }
+    if (idFromUrl) setDocumentId(idFromUrl);
   }, []);
 
-  const { pages, loading, error } = usePdfViewer(file, zoom);
-
+  // Load geometry when document ID changes
   useEffect(() => {
-    if (!documentId) {
-      return;
-    }
-
+    if (!documentId) return;
     let cancelled = false;
 
     async function loadGeometry() {
       try {
-        const compareQuery = compareToIds.map((id) => `compare_to=${encodeURIComponent(id)}`).join("&");
-        const response = await fetch(
-          `/api/debug/geometry/${documentId}?zoom=${zoom}${compareQuery ? `&${compareQuery}` : ""}`,
-        );
-        if (!response.ok) {
-          throw new Error(`Failed to load geometry: ${response.statusText}`);
-        }
-
+        const response = await fetch(`/api/debug/geometry/${documentId}?zoom=${zoom}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = (await response.json()) as VisualizationDocument;
-        if (!cancelled) {
-          setGeometryDocument(data);
-        }
+        if (!cancelled) setGeometryDocument(data);
       } catch {
-        if (!cancelled) {
-          setGeometryDocument(null);
-        }
+        if (!cancelled) setGeometryDocument(null);
       }
     }
 
     void loadGeometry();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [compareToIds, documentId, zoom]);
+    return () => { cancelled = true; };
+  }, [documentId, zoom]);
 
   const document: VisualizationDocument = useMemo(() => {
-    if (geometryDocument) {
-      return geometryDocument;
-    }
-
-    if (pages.length === 0) {
-      return sampleDocument;
-    }
-
+    if (geometryDocument) return geometryDocument;
+    if (pages.length === 0) return sampleDocument;
     return {
       documentId: sampleDocument.documentId,
       parserVersion: sampleDocument.parserVersion,
@@ -125,44 +134,26 @@ export function VisualizationShell() {
         width: page.width,
         height: page.height,
         rotation: page.rotation,
-        overlays: sampleDocument.pages.find((candidate) => candidate.pageIndex === page.pageIndex)?.overlays ?? [],
+        overlays:
+          sampleDocument.pages.find((p) => p.pageIndex === page.pageIndex)?.overlays ?? [],
       })),
     };
   }, [geometryDocument, pages]);
 
-  const sectionBands = useMemo(() => {
-    return document.pages.flatMap((page) => {
-      const headingOverlays = page.overlays
-        .filter((overlay) => overlay.kind === "heading")
-        .sort((left, right) => left.bbox.y0 - right.bbox.y0);
-
-      return headingOverlays.map((heading, index) => {
-        const nextHeading = headingOverlays[index + 1];
-        const title = heading.label?.trim() || `Section ${index + 1}`;
-        return {
-          id: `${page.pageIndex}-${heading.id}`,
-          title,
-          pageIndex: page.pageIndex,
-          y0: heading.bbox.y0,
-          y1: nextHeading?.bbox.y0 ?? page.height,
-        } satisfies SectionBand;
-      });
-    });
-  }, [document.pages]);
-
+  // File upload handler
   async function handleFileSelection(nextFile: File | null) {
     setFile(nextFile);
     setGeometryDocument(null);
     setDocumentId(null);
-    setBackendDocumentId(null);
+    setSelectedOverlay(null);
 
     if (!nextFile) {
-      setBackendStatus("Idle");
+      setBackendStatus({ phase: "idle" });
       return;
     }
 
     try {
-      setBackendStatus("Uploading to backend...");
+      setBackendStatus({ phase: "uploading" });
       const formData = new FormData();
       formData.append("file", nextFile);
 
@@ -170,199 +161,133 @@ export function VisualizationShell() {
         method: "POST",
         body: formData,
       });
-      if (!response.ok) {
-        const message = await response.text();
-        throw new Error(message || "Backend upload failed");
-      }
+      if (!response.ok) throw new Error(await response.text() || "Upload failed");
 
       const data = (await response.json()) as UploadResponse;
-      setBackendStatus("Processing in backend...");
+      setBackendStatus({ phase: "processing", message: "Analyzing…" });
 
       for (let attempt = 0; attempt < 120; attempt += 1) {
         const statusResponse = await fetch(`/api/resume/status/${data.job_id}`);
-        if (!statusResponse.ok) {
-          throw new Error(`Backend status failed: ${statusResponse.statusText}`);
-        }
+        if (!statusResponse.ok) throw new Error("Status check failed");
         const statusData = (await statusResponse.json()) as JobStatusResponse;
-        setBackendStatus(statusData.message);
+
+        setBackendStatus({ phase: "processing", message: statusData.message });
 
         if (statusData.status === "succeeded" && statusData.document_id) {
-          setBackendDocumentId(statusData.document_id);
           setDocumentId(statusData.document_id);
-          setBackendStatus("Processed and geometry loaded");
+          setBackendStatus({ phase: "ready", documentId: statusData.document_id });
           return;
         }
-
         if (statusData.status === "failed" || statusData.status === "cancelled") {
           throw new Error(statusData.error || statusData.message);
         }
 
         await new Promise((resolve) => setTimeout(resolve, 500));
       }
-
-      throw new Error("Backend processing timed out");
+      throw new Error("Processing timed out");
     } catch (uploadError) {
-      const message = uploadError instanceof Error ? uploadError.message : "Backend upload failed";
-      setBackendStatus(`Failed: ${message}`);
+      const message = uploadError instanceof Error ? uploadError.message : "Upload failed";
+      setBackendStatus({ phase: "error", message });
     }
   }
 
+  const toggleKind = useCallback((kind: OverlayKind) => {
+    setVisibleKinds((prev) => ({ ...prev, [kind]: !prev[kind] }));
+  }, []);
+
+  const clearSelection = useCallback(() => setSelectedOverlay(null), []);
+
+  const totalOverlays = useMemo(
+    () => document.pages.reduce((sum, p) => sum + p.overlays.length, 0),
+    [document]
+  );
+
+  const overlaysPerKind = useMemo(
+    () =>
+      OVERLAY_KINDS.reduce(
+        (acc, k) => ({
+          ...acc,
+          [k]: document.pages.reduce(
+            (sum, p) => sum + p.overlays.filter((o) => o.kind === k).length,
+            0
+          ),
+        }),
+        {} as Record<OverlayKind, number>
+      ),
+    [document]
+  );
+
+  const visibleCount = useMemo(() => {
+    return document.pages.reduce((sum, p) => {
+      return (
+        sum +
+        p.overlays.filter((o) => {
+          if (!visibleKinds[o.kind]) return false;
+          if (visualizationMode === "semantic-sections") return o.kind === "section" || o.kind === "containment-valley" || o.kind === "vector-divider" || o.kind === "containment-graphic" || o.kind === "graphic-penalty-crossing" || o.kind === "penalty-crossing";
+          if (visualizationMode === "child-groups") return o.kind === "section" || o.kind === "region" || o.kind === "alignment-cluster" || o.kind === "vector-divider" || o.kind === "containment-graphic";
+          if (visualizationMode === "raw-regions") return o.kind !== "section" && o.kind !== "runtime-cluster" && o.kind !== "graphic-penalty-crossing";
+          if (visualizationMode === "entry-structure") return o.kind === "entry-interior" || o.kind === "section" || o.kind === "runtime-cluster" || o.kind === "penalty-crossing" || o.kind === "graphic-penalty-crossing" || o.kind === "vector-divider" || o.kind === "containment-graphic";
+          return true;
+        }).length
+      );
+    }, 0);
+  }, [document, visibleKinds, visualizationMode]);
+
   return (
-    <main className="relative mx-auto flex min-h-screen max-w-[1680px] flex-col gap-6 px-4 py-4 sm:px-6 lg:px-8 xl:px-10">
-      <header className="overflow-hidden rounded-[2rem] border border-[var(--panel-border)] bg-[var(--panel-bg)] shadow-halo backdrop-blur-2xl">
-        <div className="grid gap-6 p-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(360px,0.65fr)] xl:p-7">
-          <div className="relative flex flex-col justify-between gap-6">
-            <div className="space-y-4">
-              <p className="text-[11px] uppercase tracking-[0.38em] text-[var(--accent-ink)]/90">Resume Structure Reconstruction</p>
-              <div className="max-w-4xl space-y-4">
-                <h1 className="max-w-3xl text-4xl font-semibold leading-[0.95] text-[#fff8ef] md:text-5xl lg:text-6xl" style={{ fontFamily: "var(--font-display)" }}>
-                  Resume Atlas for forensic overlay inspection.
-                </h1>
-                <p className="max-w-3xl text-sm leading-7 text-white/68 md:text-base">
-                  Load a document, compare reconstruction passes, and read the page like a layered dossier instead of a flat canvas.
-                </p>
-              </div>
-            </div>
+    <div id="workstation-root">
+      {/* ── Toolbar ─────────────────────────────────────────── */}
+      <Toolbar
+        file={file}
+        onFileChange={handleFileSelection}
+        zoom={zoom}
+        onZoomChange={setZoom}
+        opacity={opacity}
+        onOpacityChange={setOpacity}
+        visualizationMode={visualizationMode}
+        onModeChange={setVisualizationMode}
+        backendStatus={backendStatus}
+        visibleCount={visibleCount}
+        totalOverlays={totalOverlays}
+        inspectorOpen={inspectorOpen}
+        onToggleInspector={() => setInspectorOpen((v) => !v)}
+        loading={loading}
+        error={error}
+      />
 
-            <div className="grid gap-3 md:grid-cols-3">
-              <Metric label="Document state" value={loading ? "Rendering pages" : file ? file.name : "Awaiting source PDF"} />
-              <Metric label="Overlay mode" value="Reading-order, region, heading, and raw geometry" />
-              <Metric label="Backend" value={backendStatus} />
-            </div>
-          </div>
+      {/* ── Body: sidebar + canvas + inspector ──────────────── */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: inspectorOpen ? "200px 1fr 300px" : "200px 1fr",
+          overflow: "hidden",
+          minHeight: 0,
+          height: "100%",
+        }}
+      >
+        {/* Left sidebar: overlay filters */}
+        <OverlayFilterSidebar
+          visibleKinds={visibleKinds}
+          onToggleKind={toggleKind}
+          visualizationMode={visualizationMode}
+          onModeChange={setVisualizationMode}
+          overlaysPerKind={overlaysPerKind}
+        />
 
-          <div className="grid gap-3 self-stretch rounded-[1.6rem] border border-white/8 bg-black/20 p-4">
-            <div className="grid grid-cols-2 gap-3 text-sm">
-              <StatCard label="Pages" value={`${document.pages.length}`} />
-              <StatCard label="Zoom" value={`${zoom.toFixed(2)}x`} />
-              <StatCard label="Opacity" value={`${Math.round(opacity * 100)}%`} />
-              <StatCard label="Selection" value={selectedOverlay ? selectedOverlay.kind : "none"} />
-            </div>
-            <div className="rounded-2xl border border-white/8 bg-white/5 p-4 text-sm text-white/72">
-              <div className="text-[11px] uppercase tracking-[0.34em] text-white/38">Current source</div>
-              <div className="mt-2 text-base text-white">{file ? file.name : "Choose a PDF file to begin"}</div>
-              <div className="mt-2 text-xs leading-6 text-white/52">
-                {error ? `PDF.js error: ${error}` : backendDocumentId ? `Backend document ${backendDocumentId}` : "No file has been uploaded yet."}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="border-t border-white/8 bg-black/10 px-6 py-5 xl:px-7">
-          <div className="grid gap-4 xl:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,1fr))]">
-            <label className="group flex cursor-pointer flex-col justify-between gap-2 rounded-[1.3rem] border border-dashed border-white/16 bg-white/5 px-4 py-4 transition hover:border-[var(--accent-teal)]/60 hover:bg-white/8">
-              <span className="text-[11px] uppercase tracking-[0.3em] text-white/42">PDF source</span>
-              <span className="text-base text-white/88 transition group-hover:text-white">{file ? file.name : "Choose a PDF file"}</span>
-              <span className="text-xs leading-5 text-white/44">The upload pipeline renders pages, normalizes overlays, and fetches the geometry view.</span>
-              <input
-                type="file"
-                accept="application/pdf"
-                className="hidden"
-                onChange={(event) => {
-                  void handleFileSelection(event.target.files?.[0] ?? null);
-                }}
-              />
-            </label>
-
-            <ControlBlock label={`Zoom ${zoom.toFixed(2)}x`}>
-              <input
-                type="range"
-                min="0.5"
-                max="2.5"
-                step="0.05"
-                value={zoom}
-                onChange={(event) => setZoom(Number(event.target.value))}
-                className="w-full accent-[var(--accent-ink)]"
-              />
-            </ControlBlock>
-
-            <ControlBlock label={`Opacity ${Math.round(opacity * 100)}%`}>
-              <input
-                type="range"
-                min="0.15"
-                max="1"
-                step="0.05"
-                value={opacity}
-                onChange={(event) => setOpacity(Number(event.target.value))}
-                className="w-full accent-[var(--accent-teal)]"
-              />
-            </ControlBlock>
-
-            <ControlBlock label="Overlay sets">
-              <div className="flex flex-wrap gap-2">
-                {overlayKinds.map((kind) => (
-                  <button
-                    key={kind}
-                    type="button"
-                    className={`rounded-full border px-3 py-1.5 text-[11px] uppercase tracking-[0.22em] transition ${
-                      visibleKinds[kind]
-                        ? "border-[var(--accent-ink)]/55 bg-[var(--accent-ink)]/14 text-[#fff5e9]"
-                        : "border-white/10 bg-white/5 text-white/46"
-                    }`}
-                    onClick={() => setVisibleKinds((current) => ({ ...current, [kind]: !current[kind] }))}
-                  >
-                    {kind}
-                  </button>
-                ))}
-              </div>
-            </ControlBlock>
-
-            <ControlBlock label="Visualization mode">
-              <div className="flex flex-wrap gap-2">
-                {(["semantic-sections", "child-groups", "raw-regions"] as const).map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    className={`rounded-full border px-3 py-1.5 text-[11px] uppercase tracking-[0.22em] transition ${
-                      visualizationMode === mode
-                        ? "border-[var(--accent-ink)]/55 bg-[var(--accent-ink)]/14 text-[#fff5e9]"
-                        : "border-white/10 bg-white/5 text-white/46"
-                    }`}
-                    onClick={() => setVisualizationMode(mode)}
-                  >
-                    {mode.replace(/-/g, " ")}
-                  </button>
-                ))}
-              </div>
-            </ControlBlock>
-          </div>
-        </div>
-      </header>
-
-      <section className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_390px]">
-        <div className="space-y-6">
-          <div className="overflow-hidden rounded-[1.7rem] border border-[var(--panel-border)] bg-[var(--panel-bg)] p-4 shadow-halo backdrop-blur-xl">
-            <div className="grid gap-3 md:grid-cols-3">
-              <Metric label="Zoom sync" value="Canvas and overlays scale together" />
-              <Metric label="Resize sync" value="Pages recompute with viewport size" />
-              <Metric label="Debug mode" value="Click an overlay to inspect metadata" />
-            </div>
-          </div>
-
-          {document.comparisons && document.comparisons.length > 0 ? (
-            <div className="rounded-[1.7rem] border border-[var(--panel-border)] bg-[var(--panel-bg)] p-5 shadow-halo backdrop-blur-xl">
-              <div className="mb-3 text-[11px] uppercase tracking-[0.32em] text-white/42">Comparison mode</div>
-              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                {document.comparisons.map((comparison: any) => (
-                  <div key={comparison.documentId} className="rounded-[1.2rem] border border-white/8 bg-white/4 p-4 text-sm text-white/72">
-                    <div className="font-medium text-white">{comparison.documentId}</div>
-                    <div className="mt-2 text-xs leading-6 text-white/55">
-                      <div>Pages: {comparison.pageCount}</div>
-                      <div>Avg bbox width: {comparison.metrics?.avgBBoxWidth?.toFixed?.(2) ?? "-"}</div>
-                      <div>Avg bbox height: {comparison.metrics?.avgBBoxHeight?.toFixed?.(2) ?? "-"}</div>
-                      <div>
-                        Spread:{" "}
-                        {comparison.metrics?.coordinateSpread
-                          ? `${comparison.metrics.coordinateSpread.x?.toFixed?.(1) ?? "-"} × ${comparison.metrics.coordinateSpread.y?.toFixed?.(1) ?? "-"}`
-                          : "-"}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
+        {/* Main document canvas */}
+        <main
+          style={{
+            overflow: "auto",
+            padding: "16px",
+            background: "var(--bg-base)",
+            minWidth: 0,
+          }}
+        >
+          {loading && (
+            <StatusBanner kind="info">Rendering PDF pages…</StatusBanner>
+          )}
+          {error && (
+            <StatusBanner kind="error">{error}</StatusBanner>
+          )}
           <PdfViewer
             document={document}
             renderedPages={pages}
@@ -371,48 +296,527 @@ export function VisualizationShell() {
             opacity={opacity}
             selectedOverlayId={selectedOverlay?.id ?? null}
             onSelectOverlay={setSelectedOverlay}
-            sectionBands={sectionBands}
+            onClearSelection={clearSelection}
             visualizationMode={visualizationMode}
           />
-        </div>
+        </main>
 
-        <div className="xl:sticky xl:top-6 xl:self-start">
-          <Inspector overlay={selectedOverlay} />
-        </div>
-      </section>
-    </main>
-  );
-}
-
-function Badge({ label }: { label: string }) {
-  return <div className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-white/78">{label}</div>;
-}
-
-function ControlBlock({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="rounded-[1.3rem] border border-white/10 bg-white/5 px-4 py-4">
-      <div className="mb-3 text-[11px] uppercase tracking-[0.28em] text-white/40">{label}</div>
-      {children}
-    </div>
-  );
-}
-
-function Metric({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-[1.2rem] border border-white/10 bg-white/5 px-4 py-3">
-      <div className="text-[11px] uppercase tracking-[0.26em] text-white/40">{label}</div>
-      <div className="mt-2 text-sm leading-6 text-white/78">{value}</div>
-    </div>
-  );
-}
-
-function StatCard({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-[1.2rem] border border-white/8 bg-white/4 px-4 py-3">
-      <div className="text-[11px] uppercase tracking-[0.28em] text-white/38">{label}</div>
-      <div className="mt-2 text-lg text-[#fff7ec]" style={{ fontFamily: "var(--font-display)" }}>
-        {value}
+        {/* Right inspector panel */}
+        {inspectorOpen && <Inspector overlay={selectedOverlay} />}
       </div>
+    </div>
+  );
+}
+
+// ─── Toolbar ──────────────────────────────────────────────────────────────────
+
+function Toolbar({
+  file,
+  onFileChange,
+  zoom,
+  onZoomChange,
+  opacity,
+  onOpacityChange,
+  visualizationMode,
+  onModeChange,
+  backendStatus,
+  visibleCount,
+  totalOverlays,
+  inspectorOpen,
+  onToggleInspector,
+  loading,
+  error,
+}: {
+  file: File | null;
+  onFileChange: (f: File | null) => void;
+  zoom: number;
+  onZoomChange: (z: number) => void;
+  opacity: number;
+  onOpacityChange: (o: number) => void;
+  visualizationMode: VisualizationMode;
+  onModeChange: (m: VisualizationMode) => void;
+  backendStatus: BackendStatus;
+  visibleCount: number;
+  totalOverlays: number;
+  inspectorOpen: boolean;
+  onToggleInspector: () => void;
+  loading: boolean;
+  error: string | null;
+}) {
+  return (
+    <div className="toolbar" role="toolbar" aria-label="Workstation controls">
+      {/* App identity */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+          marginRight: "4px",
+          flexShrink: 0,
+        }}
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
+          fill="none"
+          aria-hidden
+        >
+          <rect x="1" y="1" width="7" height="7" rx="1.5" fill="var(--accent)" opacity="0.9" />
+          <rect x="10" y="1" width="7" height="7" rx="1.5" fill="var(--accent)" opacity="0.5" />
+          <rect x="1" y="10" width="7" height="7" rx="1.5" fill="var(--accent)" opacity="0.5" />
+          <rect x="10" y="10" width="7" height="7" rx="1.5" fill="var(--accent)" opacity="0.3" />
+        </svg>
+        <span
+          style={{
+            fontSize: "13px",
+            fontWeight: 600,
+            color: "var(--text-primary)",
+            letterSpacing: "-0.01em",
+          }}
+        >
+          PDF Inspector
+        </span>
+      </div>
+
+      <div className="toolbar-divider" />
+
+      {/* File upload */}
+      <label
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: "6px",
+          padding: "5px 10px",
+          borderRadius: "5px",
+          fontSize: "12px",
+          fontWeight: 500,
+          cursor: "pointer",
+          border: "1px solid",
+          transition: "all 0.12s",
+          flexShrink: 0,
+          ...(file
+            ? {
+                background: "var(--accent-dim)",
+                borderColor: "rgba(91,140,255,0.25)",
+                color: "var(--accent-text)",
+              }
+            : {
+                background: "var(--accent)",
+                borderColor: "var(--accent)",
+                color: "#fff",
+              }),
+        }}
+        aria-label="Choose PDF file"
+      >
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden>
+          <path
+            d="M2 10h9M6.5 2v6M4 5l2.5-3 2.5 3"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        {file ? file.name.slice(0, 20) + (file.name.length > 20 ? "…" : "") : "Open PDF"}
+        <input
+          type="file"
+          accept="application/pdf"
+          style={{ display: "none" }}
+          onChange={(e) => onFileChange(e.target.files?.[0] ?? null)}
+        />
+      </label>
+
+      {/* Backend status */}
+      <BackendStatusBadge status={backendStatus} loading={loading} error={error} />
+
+      <div style={{ flex: 1 }} />
+
+      {/* Mode selector */}
+      <div style={{ display: "flex", alignItems: "center", gap: "2px" }}>
+        {VISUALIZATION_MODES.map(({ value, label }) => (
+          <button
+            key={value}
+            className={`btn ${visualizationMode === value ? "btn-secondary" : "btn-ghost"}`}
+            onClick={() => onModeChange(value)}
+            aria-pressed={visualizationMode === value}
+            style={{ padding: "4px 8px", fontSize: "11px" }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <div className="toolbar-divider" />
+
+      {/* Overlay count */}
+      <span
+        style={{
+          fontSize: "11px",
+          color: "var(--text-muted)",
+          fontFamily: "var(--font-mono)",
+          flexShrink: 0,
+        }}
+      >
+        {visibleCount}/{totalOverlays}
+      </span>
+
+      <div className="toolbar-divider" />
+
+      {/* Zoom control */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "6px",
+          flexShrink: 0,
+        }}
+      >
+        <button
+          className="btn btn-ghost"
+          onClick={() => onZoomChange(Math.max(0.5, zoom - 0.1))}
+          aria-label="Zoom out"
+          style={{ padding: "4px 6px", fontSize: "14px", fontWeight: 400 }}
+        >
+          −
+        </button>
+        <span
+          style={{
+            fontSize: "11px",
+            fontFamily: "var(--font-mono)",
+            color: "var(--text-secondary)",
+            minWidth: "36px",
+            textAlign: "center",
+          }}
+        >
+          {Math.round(zoom * 100)}%
+        </span>
+        <button
+          className="btn btn-ghost"
+          onClick={() => onZoomChange(Math.min(3, zoom + 0.1))}
+          aria-label="Zoom in"
+          style={{ padding: "4px 6px", fontSize: "14px", fontWeight: 400 }}
+        >
+          +
+        </button>
+      </div>
+
+      <div className="toolbar-divider" />
+
+      {/* Opacity control */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "6px",
+          flexShrink: 0,
+        }}
+      >
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden>
+          <circle cx="6.5" cy="6.5" r="5" stroke="var(--text-muted)" strokeWidth="1.2" />
+          <path d="M6.5 1.5a5 5 0 0 1 0 10V1.5z" fill="var(--text-muted)" />
+        </svg>
+        <input
+          type="range"
+          min="0.1"
+          max="1"
+          step="0.05"
+          value={opacity}
+          onChange={(e) => onOpacityChange(Number(e.target.value))}
+          aria-label={`Overlay opacity: ${Math.round(opacity * 100)}%`}
+          style={{ width: "72px", accentColor: "var(--accent)", cursor: "pointer" }}
+        />
+      </div>
+
+      <div className="toolbar-divider" />
+
+      {/* Inspector toggle */}
+      <button
+        className={`btn ${inspectorOpen ? "btn-secondary" : "btn-ghost"}`}
+        onClick={onToggleInspector}
+        aria-label={inspectorOpen ? "Hide inspector" : "Show inspector"}
+        aria-pressed={inspectorOpen}
+        style={{ padding: "4px 8px", fontSize: "11px" }}
+        title="Toggle inspector panel"
+      >
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
+          <rect x="1" y="2" width="5" height="10" rx="1" stroke="currentColor" strokeWidth="1.3" />
+          <rect x="8" y="2" width="5" height="10" rx="1" fill="currentColor" opacity="0.5" />
+        </svg>
+        Inspector
+      </button>
+    </div>
+  );
+}
+
+// ─── Overlay Filter Sidebar ───────────────────────────────────────────────────
+
+function OverlayFilterSidebar({
+  visibleKinds,
+  onToggleKind,
+  overlaysPerKind,
+}: {
+  visibleKinds: Record<OverlayKind, boolean>;
+  onToggleKind: (k: OverlayKind) => void;
+  visualizationMode: VisualizationMode;
+  onModeChange: (m: VisualizationMode) => void;
+  overlaysPerKind: Record<OverlayKind, number>;
+}) {
+  return (
+    <nav
+      className="sidebar"
+      aria-label="Overlay layer filters"
+      role="navigation"
+    >
+      <div className="panel-section-header">Overlay Layers</div>
+
+      <div style={{ padding: "4px 0" }}>
+        {OVERLAY_KINDS.map((kind) => {
+          const config = KIND_CONFIG[kind];
+          const isActive = visibleKinds[kind];
+          const count = overlaysPerKind[kind] ?? 0;
+
+          return (
+            <button
+              key={kind}
+              onClick={() => onToggleKind(kind)}
+              aria-pressed={isActive}
+              aria-label={`${isActive ? "Hide" : "Show"} ${config.label} overlays (${count})`}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                width: "100%",
+                padding: "6px 12px",
+                gap: "8px",
+                background: isActive ? `${config.stroke}12` : "transparent",
+                border: "none",
+                borderLeft: isActive ? `2px solid ${config.stroke}` : "2px solid transparent",
+                cursor: "pointer",
+                fontSize: "12px",
+                color: isActive ? "var(--text-primary)" : "var(--text-muted)",
+                textAlign: "left",
+                transition: "all 0.1s",
+                lineHeight: 1,
+              }}
+              onMouseEnter={(e) => {
+                if (!isActive) {
+                  (e.currentTarget as HTMLElement).style.background = "var(--bg-elevated)";
+                  (e.currentTarget as HTMLElement).style.color = "var(--text-secondary)";
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (!isActive) {
+                  (e.currentTarget as HTMLElement).style.background = "transparent";
+                  (e.currentTarget as HTMLElement).style.color = "var(--text-muted)";
+                }
+              }}
+            >
+              {/* Color dot */}
+              <span
+                style={{
+                  width: "8px",
+                  height: "8px",
+                  borderRadius: "50%",
+                  background: isActive ? config.stroke : "var(--border-default)",
+                  flexShrink: 0,
+                  transition: "background 0.1s",
+                }}
+              />
+
+              {/* Label */}
+              <span style={{ flex: 1, fontWeight: isActive ? 500 : 400 }}>
+                {config.label}
+              </span>
+
+              {/* Count badge */}
+              {count > 0 && (
+                <span
+                  style={{
+                    fontSize: "10px",
+                    fontFamily: "var(--font-mono)",
+                    color: isActive ? config.stroke : "var(--text-disabled)",
+                    padding: "1px 5px",
+                    borderRadius: "3px",
+                    background: isActive ? `${config.stroke}15` : "var(--bg-elevated)",
+                    minWidth: "20px",
+                    textAlign: "center",
+                  }}
+                >
+                  {count}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      <div
+        style={{
+          marginTop: "auto",
+          padding: "8px 12px 12px",
+          borderTop: "1px solid var(--border-subtle)",
+        }}
+      >
+        <div style={{ fontSize: "10px", color: "var(--text-disabled)", lineHeight: 1.6 }}>
+          <div>Click layer to toggle visibility</div>
+          <div>Click overlay on canvas to inspect</div>
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+// ─── Status components ────────────────────────────────────────────────────────
+
+function BackendStatusBadge({
+  status,
+  loading,
+  error,
+}: {
+  status: BackendStatus;
+  loading: boolean;
+  error: string | null;
+}) {
+  if (error) {
+    return (
+      <span
+        style={{
+          fontSize: "11px",
+          color: "var(--danger)",
+          background: "var(--danger-dim)",
+          border: "1px solid rgba(239,68,68,0.25)",
+          borderRadius: "4px",
+          padding: "3px 8px",
+          flexShrink: 0,
+        }}
+      >
+        PDF error
+      </span>
+    );
+  }
+
+  if (loading) {
+    return (
+      <span
+        style={{
+          fontSize: "11px",
+          color: "var(--accent-text)",
+          background: "var(--accent-dim)",
+          border: "1px solid rgba(91,140,255,0.25)",
+          borderRadius: "4px",
+          padding: "3px 8px",
+          flexShrink: 0,
+        }}
+      >
+        Rendering…
+      </span>
+    );
+  }
+
+  if (status.phase === "idle") return null;
+
+  if (status.phase === "uploading") {
+    return (
+      <span
+        style={{
+          fontSize: "11px",
+          color: "var(--warning)",
+          background: "var(--warning-dim)",
+          border: "1px solid rgba(245,158,11,0.25)",
+          borderRadius: "4px",
+          padding: "3px 8px",
+          flexShrink: 0,
+        }}
+      >
+        Uploading…
+      </span>
+    );
+  }
+
+  if (status.phase === "processing") {
+    return (
+      <span
+        style={{
+          fontSize: "11px",
+          color: "var(--accent-text)",
+          background: "var(--accent-dim)",
+          border: "1px solid rgba(91,140,255,0.25)",
+          borderRadius: "4px",
+          padding: "3px 8px",
+          flexShrink: 0,
+        }}
+      >
+        {status.message || "Processing…"}
+      </span>
+    );
+  }
+
+  if (status.phase === "ready") {
+    return (
+      <span
+        style={{
+          fontSize: "11px",
+          color: "var(--success)",
+          background: "var(--success-dim)",
+          border: "1px solid rgba(34,197,94,0.25)",
+          borderRadius: "4px",
+          padding: "3px 8px",
+          flexShrink: 0,
+          display: "flex",
+          alignItems: "center",
+          gap: "4px",
+        }}
+      >
+        <span>✓</span> Ready
+      </span>
+    );
+  }
+
+  if (status.phase === "error") {
+    return (
+      <span
+        style={{
+          fontSize: "11px",
+          color: "var(--danger)",
+          background: "var(--danger-dim)",
+          border: "1px solid rgba(239,68,68,0.25)",
+          borderRadius: "4px",
+          padding: "3px 8px",
+          flexShrink: 0,
+          maxWidth: "200px",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
+        }}
+        title={status.message}
+      >
+        ⚠ {status.message}
+      </span>
+    );
+  }
+
+  return null;
+}
+
+function StatusBanner({ kind, children }: { kind: "info" | "error"; children: React.ReactNode }) {
+  const colors =
+    kind === "error"
+      ? { color: "var(--danger)", bg: "var(--danger-dim)", border: "rgba(239,68,68,0.25)" }
+      : { color: "var(--accent-text)", bg: "var(--accent-dim)", border: "rgba(91,140,255,0.25)" };
+
+  return (
+    <div
+      style={{
+        marginBottom: "12px",
+        padding: "8px 12px",
+        borderRadius: "5px",
+        fontSize: "12px",
+        color: colors.color,
+        background: colors.bg,
+        border: `1px solid ${colors.border}`,
+      }}
+    >
+      {children}
     </div>
   );
 }

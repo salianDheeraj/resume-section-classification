@@ -1,11 +1,15 @@
-"""Minimal semantic models for ISR - flat, simple, deterministic only."""
+"""
+Entry-centric Intermediate Semantic Representation (ISR) package.
+Decouples upstream intelligence from extraction geometry.
+Exposes both legacy pipeline adapters and the modern modern Pydantic ISR models.
+"""
 
 from dataclasses import dataclass, field
 from typing import Optional
 
 from backend.models import BoundingBox
 
-
+# Legacy Models for backward compatibility
 @dataclass
 class SemanticAnchor:
     """Minimal semantic anchor - heading position."""
@@ -97,6 +101,15 @@ def semantic_document_to_json_file(semantic_doc: SemanticDocument, path: str) ->
         json.dump(data, f, indent=2)
 
 
+# New Canonical Pydantic Semantic ISR Models
+from backend.semantic.models.evidence import EvidenceSpan, EvidenceDocument
+from backend.semantic.models.fragment import SemanticFragment
+from backend.semantic.models.entry import SemanticEntry
+from backend.semantic.models.section import SemanticSection as NewSemanticSection
+from backend.semantic.models.suggestion import Suggestion
+from backend.semantic.models.provenance import Provenance
+from backend.semantic.models.isr import ResumeISR
+
 __all__ = [
     "SemanticDocument",
     "SemanticSection",
@@ -104,4 +117,13 @@ __all__ = [
     "SemanticAnchor",
     "adapter_document_to_semantic",
     "semantic_document_to_json_file",
+    
+    "EvidenceSpan",
+    "EvidenceDocument",
+    "SemanticFragment",
+    "SemanticEntry",
+    "NewSemanticSection",
+    "Suggestion",
+    "Provenance",
+    "ResumeISR",
 ]

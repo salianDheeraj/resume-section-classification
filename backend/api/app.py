@@ -8,6 +8,7 @@ from backend.api.routes.debugging import router as debugging_router
 from backend.api.routes.geometry import router as geometry_router
 from backend.api.routes.health import router as health_router
 from backend.api.routes.processing import router as processing_router
+from backend.api.routes.semantic import router as semantic_router
 from backend.core.config import Settings, get_settings
 from backend.workers import BackgroundJobManager
 
@@ -35,6 +36,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(debugging_router)
     app.include_router(geometry_router)
     app.include_router(processing_router)
+    app.include_router(semantic_router)
     return app
 
 

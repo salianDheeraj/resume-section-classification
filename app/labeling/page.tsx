@@ -1518,7 +1518,7 @@ export default function LabelingPage() {
             ...(sectionPopup.placement === 'above' 
               ? { bottom: sectionPopup.y, top: 'auto' } 
               : { top: sectionPopup.y, bottom: 'auto' }),
-            maxHeight: 'calc(100vh - 40px)',
+            maxHeight: `calc(100vh - ${sectionPopup.y + 20}px)`,
             overflowY: 'auto'
           }}
         >

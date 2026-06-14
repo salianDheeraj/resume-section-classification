@@ -33,6 +33,8 @@ class JobStatusResponse(BaseModel):
     status: str
     document_id: str | None = None
     message: str
+    progress: float = 0.0
+    progress_message: str | None = None
     error: str | None = None
 
 
@@ -107,6 +109,8 @@ async def resume_status(request: Request, job_id: str) -> JobStatusResponse:
         status=job.status.value,
         document_id=document_id,
         message=_job_message(job.status),
+        progress=getattr(job, "progress", 0.0),
+        progress_message=getattr(job, "progress_message", ""),
         error=job.error,
     )
 

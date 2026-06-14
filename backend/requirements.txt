@@ -1,0 +1,25 @@
+# OCR Fallback Extraction Pipeline — Dependencies
+#
+# Core (always required)
+pymupdf>=1.23.0          # fitz — PDF text extraction and page rendering
+pillow>=10.0.0           # PIL — image handling for OCR input/output
+pandas>=2.0.0            # batch_report CSV export
+
+# OCR backend (required only for scanned / image-only PDFs)
+surya-ocr>=0.8.0         # Surya v2 OCR model
+#
+# Surya v2 also requires an inference backend — install ONE of:
+#
+#   GPU  (NVIDIA):
+#     pip install vllm
+#     + Docker + NVIDIA Container Toolkit
+#     https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/
+#
+#   CPU / Apple Silicon:
+#     brew install llama.cpp          # macOS
+#     # or grab a release from:
+#     # https://github.com/ggml-org/llama.cpp/releases
+#
+# Set the backend via environment variable:
+#   SURYA_INFERENCE_BACKEND=vllm       (GPU)
+#   SURYA_INFERENCE_BACKEND=llamacpp   (CPU)

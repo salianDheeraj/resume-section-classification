@@ -48,3 +48,37 @@ class AlignmentClusterResult(BaseModel):
 
     page_index: int
     clusters: List[AlignmentCluster] = Field(default_factory=list)
+
+
+class LocalizedBand(BaseModel):
+    """
+    Ephemeral Y-bounded refinement band for localized X-projection analysis.
+    Runtime-only construct used to detect local column structure.
+    NOT stored in ISR. NOT persistent topology.
+    """
+    model_config = ConfigDict(extra="ignore", validate_assignment=True)
+
+    band_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    y0: float  # Top boundary
+    y1: float  # Bottom boundary
+    source_valley_id: str  # Which Y-valley generated this band
+    confidence: float = Field(default=0.5)
+
+
+class LocalizedValley(BaseModel):
+    """
+    Ephemeral localized whitespace valley detected within a Y-bounded band.
+    Runtime-only spatial hint for continuation containment.
+    NOT stored in ISR. NOT semantic truth.
+    """
+    model_config = ConfigDict(extra="ignore", validate_assignment=True)
+
+    valley_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    x0: float  # Left edge (in document coordinates)
+    x1: float  # Right edge (in document coordinates)
+    y0: float  # Top edge of parent band
+    y1: float  # Bottom edge of parent band
+    axis: Literal["x"] = "x"  # Always X-axis for localized valleys
+    confidence: float  # 0.0 to 1.0 localized severity
+    source_band_id: str  # Parent band identifier
+    runtime_metadata: dict = Field(default_factory=dict)  # Ephemeral debugging data

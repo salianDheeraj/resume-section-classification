@@ -9,6 +9,12 @@ export const KIND_CONFIG: Record<
   OverlayKind,
   { stroke: string; fill: string; label: string; cssVar: string }
 > = {
+  "heading-feature": {
+    stroke: "#14B8A6",
+    fill: "rgba(20,184,166,0.06)",
+    label: "Heading Features",
+    cssVar: "var(--kind-heading-feature)",
+  },
   raw: {
     stroke: "#64748B",
     fill: "rgba(100,116,139,0.07)",
@@ -93,6 +99,12 @@ export const KIND_CONFIG: Record<
     label: "Graphic Crossing",
     cssVar: "var(--kind-graphic-penalty-crossing)",
   },
+  "localized-x-valley": {
+    stroke: "#A855F7",
+    fill: "rgba(168,85,247,0.06)",
+    label: "Localized Valley",
+    cssVar: "var(--kind-localized-valley)",
+  },
 };
 
 type OverlayLayerProps = {
@@ -121,6 +133,7 @@ export function OverlayLayer({
   const filteredOverlays = useMemo(() => {
     return overlays.filter((overlay) => {
       if (!visibleKinds[overlay.kind]) return false;
+      if (visualizationMode === "heading-features") return overlay.kind === "heading-feature";
       if (visualizationMode === "semantic-sections") return overlay.kind === "section" || overlay.kind === "containment-valley" || overlay.kind === "vector-divider" || overlay.kind === "containment-graphic" || overlay.kind === "graphic-penalty-crossing" || overlay.kind === "penalty-crossing";
       if (visualizationMode === "child-groups") return overlay.kind === "section" || overlay.kind === "region" || overlay.kind === "alignment-cluster" || overlay.kind === "vector-divider" || overlay.kind === "containment-graphic";
       if (visualizationMode === "raw-regions") return overlay.kind !== "section" && overlay.kind !== "runtime-cluster" && overlay.kind !== "graphic-penalty-crossing";

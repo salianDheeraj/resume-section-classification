@@ -2,11 +2,15 @@ from __future__ import annotations
 
 import re
 import uuid
+import logging
 from uuid import UUID
 from pydantic import BaseModel, Field, ConfigDict
 from backend.semantic.models.evidence import EvidenceSpan
 from backend.core.entries.assembly import ContinuationState, VetoSignal
 from backend.core.entries.roles import RoleType
+from backend.semantic.reconstruction.micro_boundary import MicroBoundaryLayer, integrate_micro_boundary_into_continuation
+
+logger = logging.getLogger(__name__)
 
 class CandidateEntryGroup(BaseModel):
     """
@@ -107,6 +111,10 @@ class ContinuationReconstructor:
             last_font_size=last_font,
         )
 
+        # MICRO-BOUNDARY LAYER: Instantiate for this anchor group
+        # Tracks local spacing rhythm, weak transitions, and adaptive decay
+        micro_boundary = MicroBoundaryLayer()
+
         current_idx = anchor_idx
         block_traces = []
 
@@ -192,7 +200,7 @@ class ContinuationReconstructor:
 
             typography_score = 0.0
             next_font = next_span.provenance.get("font_size")
-            if next_font and state.last_font_size:
+            if next_font is not None and state.last_font_size is not None:
                 if abs(next_font - state.last_font_size) <= 0.5:
                     typography_score = 0.15
                 elif next_font < state.last_font_size:
@@ -243,12 +251,28 @@ class ContinuationReconstructor:
                 # Reduce dampening by 60% for dates to let them survive
                 local_decay_factor = (1.0 - 0.65 * g_confidence) if not is_date else (1.0 - 0.25 * g_confidence)
 
-            decay_factor = max(0.10, 1.0 - (state.blocks_attached * 0.08))
+            # MICRO-BOUNDARY LAYER: Integrated progression momentum decay + micro-friction
+            # Combines cluster growth + weak transition accumulation for adaptive decay
+            adjusted_confidence, adaptive_decay_factor, micro_obs = integrate_micro_boundary_into_continuation(
+                current_idx=current_idx,
+                next_idx=next_idx,
+                spans=spans,
+                current_span=spans[current_idx],
+                next_span=next_span,
+                block_score=block_score,
+                step_confidence=0.3 * (max(0.0, block_score - penalty)) + 0.7 * (state.running_confidence * local_decay_factor),
+                gap=gap,
+                blocks_attached=state.blocks_attached,
+                micro_boundary=micro_boundary,
+            )
+            
+            # Use adaptive decay from MicroBoundary (incorporates weak transitions + cluster growth)
+            decay_factor = adaptive_decay_factor
             refined_score = max(0.0, block_score - penalty) * decay_factor
             
             # Local evaluation confidence incorporating local momentum decay
             effective_momentum = state.running_confidence * local_decay_factor
-            step_confidence = 0.3 * refined_score + 0.7 * effective_momentum
+            step_confidence = adjusted_confidence
 
             if step_confidence > 0.25:
                 # Accept and attach

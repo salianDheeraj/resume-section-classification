@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from math import sqrt
 from statistics import mean, pstdev
 from typing import Any
@@ -34,6 +34,7 @@ def build_geometry_debug_payload(bundle: DocumentBundle, *, zoom: float = 1.0, c
 
     block_lookup = _block_lookup(raw_document)
     page_lookup = {page.page_index: page for page in normalized_document.pages}
+    heading_feature_overlays = _build_heading_feature_overlay_index(raw_document)
 
     # Reconstruct entry interior structural coherence on the fly for visualization
     blocks = []
@@ -73,6 +74,17 @@ def build_geometry_debug_payload(bundle: DocumentBundle, *, zoom: float = 1.0, c
                 viewport_height=viewport_height,
                 zoom=zoom,
                 source_pdf_id=base_document.document_id,
+            )
+        )
+        overlays.extend(
+            _build_heading_feature_overlays(
+                heading_feature_overlays.get(page_index, []),
+                page=page,
+                viewport_width=viewport_width,
+                viewport_height=viewport_height,
+                zoom=zoom,
+                source_pdf_id=base_document.document_id,
+                block_lookup=block_lookup,
             )
         )
         overlays.extend(
@@ -298,6 +310,66 @@ def _build_block_overlays(blocks: list[Block], *, page: Page, viewport_width: fl
                 font_size=_block_font_size(block),
                 text_preview=_text_preview(block.text),
                 trace_id=None,
+            )
+        )
+    return overlays
+
+
+def _build_heading_feature_overlay_index(document: Document) -> dict[int, list[dict[str, Any]]]:
+    """Build instrumentation records without making heading decisions."""
+    from backend.semantic.heading_detection_v2 import FeatureExtractor, PermissiveFilter
+
+    candidates = PermissiveFilter.filter_batch(FeatureExtractor(document).extract_all_features())
+    by_page: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    for candidate in candidates:
+        record = asdict(candidate.features)
+        record["excluded_reason"] = candidate.excluded_reason
+        by_page[candidate.features.page_index].append(record)
+    return by_page
+
+
+def _build_heading_feature_overlays(
+    feature_records: list[dict[str, Any]],
+    *,
+    page: Page,
+    viewport_width: float,
+    viewport_height: float,
+    zoom: float,
+    source_pdf_id: str,
+    block_lookup: dict[str, Block],
+) -> list[dict[str, Any]]:
+    overlays: list[dict[str, Any]] = []
+    for record in feature_records:
+        block = block_lookup.get(record["block_id"])
+        if block is None:
+            continue
+        raw_bbox = block.raw_bbox or block.bbox
+        normalized_bbox = block.normalized_bbox or normalize_bbox(
+            raw_bbox,
+            page_width=page.width or 1.0,
+            page_height=page.height or 1.0,
+        )
+        font_label = f"{record['font_size']:.1f}pt" if record["font_size"] is not None else "no font"
+        style_label = " bold" if record["is_bold"] else ""
+        exclusion_label = f" excluded:{record['excluded_reason']}" if record["excluded_reason"] else ""
+        overlays.append(
+            _build_overlay_payload(
+                overlay_id=f"heading-feature-{block.block_id}",
+                kind="heading-feature",
+                page_index=page.page_index,
+                raw_bbox=raw_bbox,
+                normalized_bbox=normalized_bbox,
+                page=page,
+                viewport_width=viewport_width,
+                viewport_height=viewport_height,
+                zoom=zoom,
+                source_pdf_id=source_pdf_id,
+                extraction_index=record["block_index"],
+                font_size=record["font_size"],
+                text_preview=_text_preview(record["text"]),
+                label=f"FEATURES: {font_label}{style_label}, {record['word_count']}w{exclusion_label}",
+                trace_id=None,
+                extra_metadata=record,
             )
         )
     return overlays

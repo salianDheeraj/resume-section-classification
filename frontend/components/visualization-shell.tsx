@@ -30,17 +30,20 @@ type JobStatusResponse = {
   status: "pending" | "running" | "succeeded" | "failed" | "cancelled";
   document_id?: string | null;
   message: string;
+  progress?: number;
+  progress_message?: string | null;
   error?: string | null;
 };
 
 type BackendStatus =
   | { phase: "idle" }
   | { phase: "uploading" }
-  | { phase: "processing"; message: string }
+  | { phase: "processing"; message: string; progress?: number; progressMessage?: string | null }
   | { phase: "ready"; documentId: string }
   | { phase: "error"; message: string };
 
 const OVERLAY_KINDS: OverlayKind[] = [
+  "heading-feature",
   "raw",
   "region",
   "reading-order",
@@ -55,9 +58,11 @@ const OVERLAY_KINDS: OverlayKind[] = [
   "vector-divider",
   "containment-graphic",
   "graphic-penalty-crossing",
+  "localized-x-valley",
 ];
 
 const VISUALIZATION_MODES: { value: VisualizationMode; label: string }[] = [
+  { value: "heading-features", label: "Heading Features" },
   { value: "semantic-sections", label: "Sections" },
   { value: "child-groups", label: "Groups" },
   { value: "raw-regions", label: "Raw Regions" },
@@ -72,8 +77,9 @@ export function VisualizationShell() {
   const [opacity, setOpacity] = useState(0.85);
   const [documentId, setDocumentId] = useState<string | null>(null);
   const [geometryDocument, setGeometryDocument] = useState<VisualizationDocument | null>(null);
-  const [visualizationMode, setVisualizationMode] = useState<VisualizationMode>("semantic-sections");
+  const [visualizationMode, setVisualizationMode] = useState<VisualizationMode>("heading-features");
   const [visibleKinds, setVisibleKinds] = useState<Record<OverlayKind, boolean>>({
+    "heading-feature": true,
     raw: true,
     region: true,
     "reading-order": true,
@@ -88,6 +94,7 @@ export function VisualizationShell() {
     "vector-divider": true,
     "containment-graphic": true,
     "graphic-penalty-crossing": true,
+    "localized-x-valley": true,
   });
   const [selectedOverlay, setSelectedOverlay] = useState<OverlayItem | null>(null);
   const [backendStatus, setBackendStatus] = useState<BackendStatus>({ phase: "idle" });
@@ -171,7 +178,12 @@ export function VisualizationShell() {
         if (!statusResponse.ok) throw new Error("Status check failed");
         const statusData = (await statusResponse.json()) as JobStatusResponse;
 
-        setBackendStatus({ phase: "processing", message: statusData.message });
+        setBackendStatus({
+          phase: "processing",
+          message: statusData.message,
+          progress: statusData.progress,
+          progressMessage: statusData.progress_message,
+        });
 
         if (statusData.status === "succeeded" && statusData.document_id) {
           setDocumentId(statusData.document_id);
@@ -223,6 +235,7 @@ export function VisualizationShell() {
         sum +
         p.overlays.filter((o) => {
           if (!visibleKinds[o.kind]) return false;
+          if (visualizationMode === "heading-features") return o.kind === "heading-feature";
           if (visualizationMode === "semantic-sections") return o.kind === "section" || o.kind === "containment-valley" || o.kind === "vector-divider" || o.kind === "containment-graphic" || o.kind === "graphic-penalty-crossing" || o.kind === "penalty-crossing";
           if (visualizationMode === "child-groups") return o.kind === "section" || o.kind === "region" || o.kind === "alignment-cluster" || o.kind === "vector-divider" || o.kind === "containment-graphic";
           if (visualizationMode === "raw-regions") return o.kind !== "section" && o.kind !== "runtime-cluster" && o.kind !== "graphic-penalty-crossing";
@@ -734,20 +747,58 @@ function BackendStatusBadge({
   }
 
   if (status.phase === "processing") {
+    const progress = status.progress ?? 0;
+    const progressMessage = status.progressMessage || status.message || "Processing…";
     return (
-      <span
+      <div
         style={{
-          fontSize: "11px",
-          color: "var(--accent-text)",
-          background: "var(--accent-dim)",
-          border: "1px solid rgba(91,140,255,0.25)",
-          borderRadius: "4px",
-          padding: "3px 8px",
+          display: "flex",
+          flexDirection: "column",
+          gap: "4px",
+          width: "250px",
+          padding: "6px 10px",
+          background: "var(--bg-elevated)",
+          border: "1px solid var(--border-subtle)",
+          borderRadius: "6px",
           flexShrink: 0,
         }}
       >
-        {status.message || "Processing…"}
-      </span>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            fontSize: "10px",
+            color: "var(--text-secondary)",
+            lineHeight: 1.2,
+          }}
+        >
+          <span style={{ textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap", maxWidth: "190px" }} title={progressMessage}>
+            {progressMessage}
+          </span>
+          <span style={{ fontFamily: "var(--font-mono)", fontWeight: "bold" }}>
+            {Math.round(progress)}%
+          </span>
+        </div>
+        <div
+          style={{
+            height: "4px",
+            width: "100%",
+            background: "var(--border-default)",
+            borderRadius: "2px",
+            overflow: "hidden",
+          }}
+        >
+          <div
+            style={{
+              height: "100%",
+              width: `${progress}%`,
+              background: "linear-gradient(90deg, var(--accent-text) 0%, #a5b4fc 100%)",
+              borderRadius: "2px",
+              transition: "width 0.3s ease-out-in",
+            }}
+          />
+        </div>
+      </div>
     );
   }
 

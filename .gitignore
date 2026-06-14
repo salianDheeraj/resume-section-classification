@@ -35,3 +35,13 @@ artifacts-test/
 # Extracted data
 Resumes_PDF*/
 resume-pdf-datasets.zip
+
+# JSON caches, debug dumps and metadata
+debug_semantic_rebuild/
+debug_diagnostic_dump/
+debug_heading_features/
+backend/data/
+**/data/cache/
+**/*.json
+!package.json
+!tsconfig.json

@@ -8,6 +8,10 @@ from typing import Any, Awaitable, Callable
 from uuid import uuid4
 
 
+import contextvars
+
+current_job: contextvars.ContextVar[BackgroundJob | None] = contextvars.ContextVar("current_job", default=None)
+
 class JobStatus(str, Enum):
     pending = "pending"
     running = "running"
@@ -26,6 +30,8 @@ class BackgroundJob:
     finished_at: datetime | None = None
     result: Any = None
     error: str | None = None
+    progress: float = 0.0
+    progress_message: str = "" 
 
 
 JobCallable = Callable[..., Awaitable[Any]]
@@ -52,6 +58,7 @@ class BackgroundJobManager:
         async with self._semaphore:
             job.status = JobStatus.running
             job.started_at = datetime.now(timezone.utc)
+            token = current_job.set(job)
             try:
                 result = await job_callable(*args, **kwargs)
             except asyncio.CancelledError:
@@ -68,6 +75,8 @@ class BackgroundJobManager:
                 job.result = result
                 job.finished_at = datetime.now(timezone.utc)
                 return result
+            finally:
+                current_job.reset(token)
 
     def get(self, job_id: str) -> BackgroundJob | None:
         return self._jobs.get(job_id)

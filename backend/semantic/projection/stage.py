@@ -202,6 +202,41 @@ class OverlayProjectionStage:
                     }
                 })
 
+            # 5.6 PHASE 8: Generate Localized Valley Overlays (Observability)
+            for page_idx, localized_vys in containment_context.localized_valleys.items():
+                dims = page_dims.get(page_idx, {"width": 612.0, "height": 792.0})
+                
+                for idx, valley in enumerate(localized_vys):
+                    raw_x0 = valley.x0
+                    raw_x1 = valley.x1
+                    raw_y0 = valley.y0
+                    raw_y1 = valley.y1
+                    
+                    norm_x0 = raw_x0 / dims["width"]
+                    norm_x1 = raw_x1 / dims["width"]
+                    norm_y0 = raw_y0 / dims["height"]
+                    norm_y1 = raw_y1 / dims["height"]
+
+                    overlays.append({
+                        "id": f"localized_valley_{page_idx}_{idx}",
+                        "kind": "localized-x-valley",
+                        "pageIndex": page_idx,
+                        "bbox": {"x0": raw_x0, "y0": raw_y0, "x1": raw_x1, "y1": raw_y1},
+                        "normalizedBBox": {"x0": norm_x0, "y0": norm_y0, "x1": norm_x1, "y1": norm_y1},
+                        "label": "LOCALIZED VALLEY",
+                        "textPreview": f"Local X-valley from {valley.x0:.1f} to {valley.x1:.1f} pt within Y-band {valley.y0:.1f}-{valley.y1:.1f} pt (confidence={valley.confidence:.2f})",
+                        "confidence": valley.confidence,
+                        "metadata": {
+                            "valley_id": valley.valley_id,
+                            "source_band_id": valley.source_band_id,
+                            "x0": valley.x0,
+                            "x1": valley.x1,
+                            "y0": valley.y0,
+                            "y1": valley.y1,
+                            "local_context": True
+                        }
+                    })
+
             # 6. Generate Penalty Crossing Overlays
             for idx, crossing in enumerate(containment_context.penalty_crossings):
                 span_a = crossing["span_a"]

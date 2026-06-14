@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import uuid
+import logging
 from typing import Literal, Tuple, Dict, Any, List
 from pydantic import BaseModel, Field
 from backend.models.entities import BoundingBox
+
+logger = logging.getLogger(__name__)
 
 class ContainmentGraphic(BaseModel):
     """
@@ -41,21 +44,43 @@ class VectorDrawingExtractor:
         
         try:
             drawings = page.get_drawings()
-        except Exception:
+            logger.debug(f"[VectorExtraction] Page {getattr(page, 'number', 'UNKNOWN')}: Found {len(drawings)} drawings")
+        except Exception as e:
+            logger.error(f"[VectorExtraction] ERROR getting drawings from page: {type(e).__name__}: {e}")
             return []
 
         page_rect = page.rect
         page_width = float(page_rect.width) if page_rect else 612.0
         page_height = float(page_rect.height) if page_rect else 792.0
+        logger.debug(f"[VectorExtraction] Page dimensions: {page_width} x {page_height}")
 
         for idx, d in enumerate(drawings):
             rect = d.get("rect")
             if not rect:
+                logger.debug(f"[VectorExtraction] Drawing {idx}: No rect")
                 continue
 
-            x0, y0, x1, y1 = float(rect.x0), float(rect.y0), float(rect.x1), float(rect.y1)
-            w = x1 - x0
-            h = y1 - y0
+            # Guard: Check if coordinates exist and are not None
+            try:
+                if rect.x0 is None or rect.y0 is None or rect.x1 is None or rect.y1 is None:
+                    logger.debug(f"[VectorExtraction] Drawing {idx}: Null coordinates - x0={rect.x0}, y0={rect.y0}, x1={rect.x1}, y1={rect.y1}")
+                    continue
+                x0, y0, x1, y1 = float(rect.x0), float(rect.y0), float(rect.x1), float(rect.y1)
+            except (TypeError, ValueError, AttributeError) as e:
+                logger.error(f"[VectorExtraction] Drawing {idx}: ERROR converting coordinates - {type(e).__name__}: {e}")
+                continue
+            
+            # Guard: Check before math operations
+            if x0 is None or y0 is None or x1 is None or y1 is None:
+                logger.debug(f"[VectorExtraction] Drawing {idx}: Coordinates became None after conversion")
+                continue
+            
+            try:
+                w = x1 - x0
+                h = y1 - y0
+            except (TypeError, ValueError) as e:
+                logger.error(f"[VectorExtraction] Drawing {idx}: ERROR calculating width/height - x0={x0}({type(x0).__name__}), x1={x1}({type(x1).__name__}): {e}")
+                continue
 
             # 1. Ignore empty or extremely tiny points
             if w <= 0.05 and h <= 0.05:

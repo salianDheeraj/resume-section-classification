@@ -224,7 +224,7 @@ export function Inspector({ overlay }: InspectorProps) {
                   <ConfidenceValue value={Number(overlay.metadata.coherence_score)} />
                 </PropertyRow>
               )}
-              {overlay.metadata.coherence_signals &&
+              {!!overlay.metadata.coherence_signals &&
                 typeof overlay.metadata.coherence_signals === "object" && (
                   Object.entries(overlay.metadata.coherence_signals as Record<string, number>).map(
                     ([key, val]) => (
@@ -234,6 +234,22 @@ export function Inspector({ overlay }: InspectorProps) {
                     )
                   )
                 )}
+            </tbody>
+          </table>
+        </InspectorSection>
+      )}
+
+      {overlay.kind === "heading-feature" && overlay.metadata && (
+        <InspectorSection label="Observed Heading Features">
+          <table className="property-table">
+            <tbody>
+              {Object.entries(overlay.metadata)
+                .filter(([key]) => !["document_id", "source_path", "block_id", "page_index", "block_index", "text"].includes(key))
+                .map(([key, value]) => (
+                  <PropertyRow key={key} label={key.replace(/_/g, " ")}>
+                    <MonoValue>{formatMetadataValue(value)}</MonoValue>
+                  </PropertyRow>
+                ))}
             </tbody>
           </table>
         </InspectorSection>
@@ -424,4 +440,12 @@ function formatBox(box: { x0: number; y0: number; x1: number; y1: number }) {
 
 function formatBoxNorm(box: { x0: number; y0: number; x1: number; y1: number }) {
   return `(${box.x0.toFixed(3)}, ${box.y0.toFixed(3)}) → (${box.x1.toFixed(3)}, ${box.y1.toFixed(3)})`;
+}
+
+function formatMetadataValue(value: unknown): string {
+  if (value == null || value === "") return "—";
+  if (typeof value === "number") {
+    return Number.isInteger(value) ? String(value) : value.toFixed(3);
+  }
+  return String(value);
 }

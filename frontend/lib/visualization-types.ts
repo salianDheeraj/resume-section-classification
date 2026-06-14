@@ -1,6 +1,6 @@
-export type OverlayKind = "raw" | "region" | "reading-order" | "heading" | "unclassified" | "section" | "entry-interior" | "runtime-cluster" | "alignment-cluster" | "containment-valley" | "penalty-crossing" | "vector-divider" | "containment-graphic" | "graphic-penalty-crossing";
+export type OverlayKind = "heading-feature" | "raw" | "region" | "reading-order" | "heading" | "unclassified" | "section" | "entry-interior" | "runtime-cluster" | "alignment-cluster" | "containment-valley" | "penalty-crossing" | "vector-divider" | "containment-graphic" | "graphic-penalty-crossing" | "localized-x-valley";
 
-export type VisualizationMode = "semantic-sections" | "child-groups" | "raw-regions" | "entry-structure";
+export type VisualizationMode = "heading-features" | "semantic-sections" | "child-groups" | "raw-regions" | "entry-structure";
 
 export type TraceMetadata = {
   traceId?: string;

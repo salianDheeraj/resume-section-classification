@@ -137,6 +137,7 @@ const getSectionIcon = (sectionType: string | null): string => {
 
 interface SectionPopup {
   x: number; y: number;
+  placement?: 'above' | 'below';
   blockIds: string[];
   boxCoords: { x0: number; y0: number; x1: number; y1: number };
   pageIndex: number;
@@ -156,6 +157,13 @@ interface VirtualizedPageProps {
   setSelectedHeadingBlockId?: (id: string | null) => void;
   activePopupBoxCoords?: { x0: number; y0: number; x1: number; y1: number } | null;
   activePopupPageIndex?: number | null;
+  onSaveSectionBulk: (
+    blockIds: string[],
+    sectionType: string | null,
+    boxCoords?: { x0: number; y0: number; x1: number; y1: number },
+    headingBlockId?: string | null
+  ) => Promise<void>;
+  setSectionPopup: (popup: SectionPopup | null) => void;
 }
 
 const VirtualizedPage = memo(({
@@ -171,7 +179,9 @@ const VirtualizedPage = memo(({
   selectedHeadingBlockId,
   setSelectedHeadingBlockId,
   activePopupBoxCoords,
-  activePopupPageIndex
+  activePopupPageIndex,
+  onSaveSectionBulk,
+  setSectionPopup
 }: VirtualizedPageProps) => {
   const [isVisible, setIsVisible] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
@@ -333,10 +343,17 @@ const VirtualizedPage = memo(({
                 onClick={(e) => {
                   e.stopPropagation();
                   if (isSelectableHeading) {
-                    if (setSelectedHeadingBlockId) {
-                      setSelectedHeadingBlockId(
-                        selectedHeadingBlockId === block.block_id ? null : block.block_id
+                    if (onSaveSectionBulk && setSectionPopup) {
+                      onSaveSectionBulk(
+                        activePopupBlockIds || [],
+                        block.text.trim(),
+                        activePopupBoxCoords || undefined,
+                        block.block_id
                       );
+                      setSectionPopup(null);
+                      if (setSelectedHeadingBlockId) {
+                        setSelectedHeadingBlockId(null);
+                      }
                     }
                   } else {
                     setSelectedBlockId(block.block_id);
@@ -510,9 +527,29 @@ export default function LabelingPage() {
         });
 
         if (selected.length > 0) {
+          const startYViewport = upEvent.clientY - (currentY - dragStartRef.current.y);
+          const boxBottomV = Math.max(startYViewport, upEvent.clientY);
+          const boxTopV = Math.min(startYViewport, upEvent.clientY);
+          
+          const popupWidth = 320;
+          let popupX = Math.max(10, Math.min(upEvent.clientX, window.innerWidth - popupWidth - 10));
+
+          let placement: 'above' | 'below' = 'below';
+          let popupY = boxBottomV + 10;
+          
+          if (popupY + 480 > window.innerHeight) {
+            if (boxTopV > window.innerHeight - boxBottomV) {
+              placement = 'above';
+              popupY = window.innerHeight - boxTopV + 10;
+            } else {
+              popupY = Math.max(10, window.innerHeight - 480);
+            }
+          }
+
           setSectionPopup({
-            x: upEvent.clientX,
-            y: upEvent.clientY,
+            x: popupX,
+            y: popupY,
+            placement,
             blockIds: selected.map((b) => b.block_id),
             boxCoords: { x0: selX0, y0: selY0, x1: selX1, y1: selY1 },
             pageIndex: pageIndex
@@ -951,7 +988,7 @@ export default function LabelingPage() {
   }, [resumes]);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans select-none">
+    <div className="h-screen w-screen overflow-hidden bg-slate-950 text-slate-100 flex flex-col font-sans select-none">
       {/* Top Banner Header */}
       <header className="border-b border-slate-800 bg-slate-900/60 backdrop-blur px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -1212,6 +1249,8 @@ export default function LabelingPage() {
                     setSelectedHeadingBlockId={setSelectedHeadingBlockId}
                     activePopupBoxCoords={sectionPopup?.boxCoords}
                     activePopupPageIndex={sectionPopup?.pageIndex}
+                    onSaveSectionBulk={saveSectionBulk}
+                    setSectionPopup={setSectionPopup}
                   />
                 );
               })
@@ -1474,7 +1513,14 @@ export default function LabelingPage() {
       {sectionPopup && (
         <div
           className="fixed bg-slate-900/95 border border-slate-850 p-3 rounded-xl shadow-2xl z-50 flex flex-col gap-3 min-w-[280px] max-w-[320px] backdrop-blur font-mono text-xs"
-          style={{ left: sectionPopup.x, top: sectionPopup.y }}
+          style={{ 
+            left: sectionPopup.x,
+            ...(sectionPopup.placement === 'above' 
+              ? { bottom: sectionPopup.y, top: 'auto' } 
+              : { top: sectionPopup.y, bottom: 'auto' }),
+            maxHeight: 'calc(100vh - 40px)',
+            overflowY: 'auto'
+          }}
         >
           <div className="flex flex-col gap-1 border-b border-slate-800 pb-2">
             <span className="text-[10px] font-bold text-slate-400 uppercase">

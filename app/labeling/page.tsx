@@ -227,8 +227,12 @@ const VirtualizedPage = memo(({
     return Array.from(boxesMap.entries());
   }, [pageBlocks, labels]);
 
-  const width = page.width * zoom;
-  const height = page.height * zoom;
+  const effectivePdfScale = Math.min(2.0, Math.max(0.8, zoom));
+  const nativeWidth = rendered ? rendered.width / effectivePdfScale : page.width;
+  const nativeHeight = rendered ? rendered.height / effectivePdfScale : page.height;
+
+  const width = nativeWidth * zoom;
+  const height = nativeHeight * zoom;
 
   return (
     <div

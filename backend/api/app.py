@@ -26,6 +26,7 @@ from backend.api.routes.health import router as health_router
 from backend.api.routes.processing import router as processing_router
 from backend.api.routes.semantic import router as semantic_router
 from backend.api.routes.labeling import router as labeling_router
+from backend.api.routes.visualizer import router as visualizer_router
 from backend.core.config import Settings, get_settings
 from backend.workers import BackgroundJobManager
 
@@ -48,6 +49,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         debug=runtime_settings.debug,
         lifespan=lifespan,
     )
+    
+    from fastapi.middleware.cors import CORSMiddleware
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
     app.state.settings = runtime_settings
     app.include_router(health_router, prefix=runtime_settings.api_prefix)
     app.include_router(debugging_router)
@@ -55,6 +66,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(processing_router)
     app.include_router(semantic_router)
     app.include_router(labeling_router)
+    app.include_router(visualizer_router)
     return app
 
 

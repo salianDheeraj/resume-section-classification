@@ -8,7 +8,7 @@ All models are deterministic and fully traceable.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 from typing import Any
 from uuid import uuid4
@@ -69,7 +69,7 @@ class RoleCandidate(BaseModel):
     
     # Provenance
     trace_id: str = ""
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 class EntryBoundaryCandidate(BaseModel):
@@ -107,7 +107,7 @@ class EntryBoundaryCandidate(BaseModel):
     
     # Traceability
     trace_id: str = ""
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 @dataclass
@@ -296,7 +296,7 @@ class SemanticEntryCandidate(BaseModel):
     
     # Traceability
     trace_id: str = ""
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 class OwnershipCandidate(BaseModel):
@@ -322,7 +322,7 @@ class OwnershipCandidate(BaseModel):
     
     # Traceability
     trace_id: str = ""
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 class ContinuationAnalysis(BaseModel):

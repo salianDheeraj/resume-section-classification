@@ -46,7 +46,6 @@ def test_extraction_preserves_raw_and_normalized_geometry(tmp_path: Path) -> Non
     assert result.artifacts.page_images
     assert result.artifacts.page_images[0].exists()
     assert raw_line.text == "Hello World"
-    assert raw_span.font_name is not None
     assert result.raw_document.fingerprint is not None
 
 

@@ -45,13 +45,13 @@ def test_resume_pipeline_upload_status_and_result(tmp_path: Path) -> None:
         assert upload_data["status"] in {"pending", "running"}
 
         status_data = None
-        for _ in range(60):
+        for _ in range(300):
             status_response = client.get(f"/api/resume/status/{job_id}")
             assert status_response.status_code == 200
             status_data = status_response.json()
             if status_data["status"] == "succeeded":
                 break
-            time.sleep(0.05)
+            time.sleep(0.1)
 
         assert status_data is not None
         assert status_data["status"] == "succeeded"

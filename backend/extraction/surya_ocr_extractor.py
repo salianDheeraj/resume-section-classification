@@ -94,6 +94,17 @@ class SuryaOCRExtractor:
             ) from exc
 
         logger.info("Initialising Surya v1 predictors (first use) …")
+        
+        try:
+            import torch
+            if torch.cuda.is_available():
+                device_name = torch.cuda.get_device_name(0)
+                print(f"\n🚀 [Surya OCR] USING GPU (CUDA): {device_name}\n", flush=True)
+            else:
+                print("\n⚠️ [Surya OCR] USING CPU (No CUDA detected)\n", flush=True)
+        except Exception:
+            pass
+
         self._foundation = FoundationPredictor()
         self._det_predictor = DetectionPredictor()
         self._predictor = RecognitionPredictor(self._foundation)
